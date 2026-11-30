@@ -146,7 +146,8 @@ body.mode-helio .mode-switch-btn {
   <div class="orbit-wrap">
     <svg width="66" height="44" viewBox="0 0 82 52" style="flex-shrink:0">
       <ellipse cx="41" cy="26" rx="35" ry="20" fill="none" stroke="#1f2937" stroke-width="3.5"/>
-      <ellipse id="orbitArc" cx="41" cy="26" rx="35" ry="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-dasharray="176.5" stroke-dashoffset="176.5" stroke-linecap="round"/>
+     <path id="orbitArc" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+
       <circle cx="57" cy="26" r="5.5" fill="#fbbf24"/>
       <circle id="earthDot" cx="76" cy="26" r="4" fill="#38bdf8"/>
     </svg>
@@ -690,8 +691,15 @@ function calcOrbital(utcMs) {
   const rem = ((days % 365) + 365) % 365;
   const doy = rem + 1, mi = Math.floor(rem / 30), dom = (rem % 30) + 1, mName = M_NAMES.at(mi);
   // Mantiene la fase astronómica real (Perihelio/Afelio) desplazada 45 días en Civil 365
-  const astroDoy = isCiv ? (((doy + 44) % 365) + 1) : doy;
-  const helioYr = isCiv ? (yr - 1792) : yr;
+
+
+  const hDays = Math.floor((utcMs - EPOCH) / 86400000);
+const helioYr = Math.floor(hDays / 365) + 1;
+const astroDoy = (((hDays % 365) + 365) % 365) + 1;
+const startDoy = (((astroDoy - doy) % 365) + 365) % 365;
+
+
+
   let adj = 57.329315 + 87.670685 * Math.cos(2 * Math.PI * (astroDoy - 105) / 365);
   if (((helioYr % 62 === 0 && helioYr % 4340 !== 0) || helioYr % 125860 === 0) && mi === 12 && dom === 5) adj += 1;
   const dec = Math.floor((dom - 1) / 10) + 1, dName = D_DATA.at((dom - 1) % 10);
@@ -699,7 +707,9 @@ function calcOrbital(utcMs) {
   const { isRest, isHalf } = getWorkFlags(mi, mod);
   const tag = isRest ? (isEs ? "🔴 Descanso" : "🔴 Rest") : isHalf ? (isEs ? "🟠 Medio-descanso" : "🟠 Half-rest") : (isEs ? "🟢 Trabajo" : "🟢 Work");
   const dLine = mi === 12 ? (dName + " • Péntada (" + tag + ")") : (dName + (isEs ? " • Década " : " • Decade ") + dec + "/3 • " + tag);
-  return { yr, doy, mi, dom, adj, label: mName, dLine, dName };
+    return { yr, doy, astroDoy, startDoy, mi, dom, adj, label: mName, dLine, dName };
+
+
 }
 
 
@@ -769,9 +779,11 @@ const ms=Date.UTC(+searchGreg.slice(0,4),+searchGreg.slice(5,7)-1,+searchGreg.sl
   g.strokeStyle="#1e293b";g.lineWidth=14;
   g.beginPath();g.ellipse(ox,oy,rx,ry,0,0,Math.PI*2);g.stroke();
 
-  const frac=(orb.doy-1)/365,ang=frac*Math.PI*2;
-  g.strokeStyle="#38bdf8";g.lineWidth=14;g.lineCap="round";
-  g.beginPath();g.ellipse(ox,oy,rx,ry,0,0,ang);g.stroke();
+const startAng=(orb.startDoy/365)*Math.PI*2;
+
+const endAng=((orb.astroDoy-1)/365)*Math.PI*2;
+g.strokeStyle=calendarMode==="civil365"?"#f59e0b":"#38bdf8";g.lineWidth=14;g.lineCap="round";
+g.beginPath();g.ellipse(ox,oy,rx,ry,0,startAng,endAng);g.stroke();
 
   const gx=ox-125,gy=oy,gr=96;
   g.save();g.beginPath();g.arc(gx,gy,gr,0,Math.PI*2);g.clip();
@@ -895,15 +907,31 @@ function update(){
   setHand("hHand",(eSec%43200)/120);setHand("mHand",(eSec%3600)/10);
   setHand("cSecHand",(nSec%60)*6);setHand("eSecHand",(eSec%60)*6);
 
-  const frac=(orb.doy-1+eSec/86400)/365,ang=frac*2*Math.PI;
+  const frac=(orb.doy-1+eSec/86400)/365;
+  const physFrac=(orb.astroDoy-1+eSec/86400)/365,ang=physFrac*2*Math.PI;
+  const startAng=(orb.startDoy/365)*2*Math.PI;
+
+  const x1=41+35*Math.cos(startAng),y1=26+20*Math.sin(startAng);
+  const x2=41+35*Math.cos(ang),y2=26+20*Math.sin(ang);
+  const largeArc=frac>0.5?1:0;
   const arc=document.getElementById("orbitArc"),dot=document.getElementById("earthDot");
-  arc.setAttribute("stroke",simDays!==0?"#22c55e":"#38bdf8");
-  dot.setAttribute("fill",simDays!==0?"#22c55e":"#38bdf8");
-  arc.setAttribute("stroke-dashoffset",(176.5*(1-frac)).toFixed(2));
-  dot.setAttribute("cx",(41+35*Math.cos(ang)).toFixed(2));
-  dot.setAttribute("cy",(26+20*Math.sin(ang)).toFixed(2));
+  const modeCol=simDays!==0?"#22c55e":(calendarMode==="civil365"?"#f59e0b":"#38bdf8");
+  arc.setAttribute("stroke",modeCol);
+  dot.setAttribute("fill",modeCol);
+  arc.setAttribute("d","M "+x1.toFixed(2)+" "+y1.toFixed(2)+" A 35 20 0 "+largeArc+" 1 "+x2.toFixed(2)+" "+y2.toFixed(2));
+  dot.setAttribute("cx",x2.toFixed(2));
+  dot.setAttribute("cy",y2.toFixed(2));
+
+
+
+
   document.getElementById("orbitPct").textContent=(isEs?"Día ":"Day ")+orb.doy+" / 365 • "+(frac*100).toFixed(1)+"%";
-  const ev=orb.doy<45?(isEs?"Post-Equinoccio":"Post-Equinox"):orb.doy<90?(isEs?"Hacia Solsticio de Invierno":"Approaching Winter Solstice"):orb.doy<120?(isEs?"Perihelio • Máxima velocidad":"Perihelion • Peak speed"):orb.doy<180?(isEs?"Hacia Equinoccio Primavera":"Approaching Spring Equinox"):orb.doy<270?(isEs?"Hacia Solsticio de Verano":"Approaching Summer Solstice"):orb.doy<305?(isEs?"Afelio • Órbita más lenta":"Aphelion • Slower orbit"):(isEs?"Hacia Equinoccio de Otoño":"Approaching Autumn Equinox");
+
+const ev=orb.astroDoy<45?(isEs?"Post-Equinoccio":"Post-Equinox"):orb.astroDoy<90?(isEs?"Hacia Solsticio de Invierno":"Approaching Winter Solstice"):orb.astroDoy<120?(isEs?"Perihelio • Máxima velocidad":"Perihelion • Peak speed"):orb.astroDoy<180?(isEs?"Hacia Equinoccio Primavera":"Approaching Spring Equinox"):orb.astroDoy<270?(isEs?"Hacia Solsticio de Verano":"Approaching Summer Solstice"):orb.astroDoy<305?(isEs?"Afelio • Órbita más lenta":"Aphelion • Slower orbit"):(isEs?"Hacia Equinoccio de Otoño":"Approaching Autumn Equinox");
+
+
+
+
   document.getElementById("orbitEvt").textContent=ev;
 
   document.getElementById("elasticClock").textContent=tStr;
