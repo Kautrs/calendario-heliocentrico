@@ -580,12 +580,13 @@ function showDayNote(doy,mName,dom){
   const {isRest,isHalf}=getWorkFlags(isPentad?12:0,mod);
   let status=isRest?(isEs?"🔴 Un día normal de descanso.":"🔴 A normal rest day."):isHalf?(isEs?"🟠 Un día de medio-descanso (pausa de mitad de década).":"🟠 A half-rest day (mid-decade pause)."):(isEs?"🟢 Un día normal de trabajo.":"🟢 A normal work day.");
 
-  if(doy===1)status+=(isEs?" • 🟡 Equinoccio de Otoño.":" • 🟡 Autumn Equinox.");
-  if(doy===91)status+=(isEs?" • 🟡 Solsticio de Invierno.":" • 🟡 Winter Solstice.");
-  if(doy===105)status+=(isEs?" • 🟡 Perihelio (+145s/día).":" • 🟡 Perihelion (+145s/day).");
-  if(doy===182)status+=(isEs?" • 🟡 Equinoccio de Primavera.":" • 🟡 Spring Equinox.");
-  if(doy===274)status+=(isEs?" • 🟡 Solsticio de Verano.":" • 🟡 Summer Solstice.");
-  if(doy===288)status+=(isEs?" • 🟡 Afelio (-30.34s/día).":" • 🟡 Aphelion (-30.34s/day).");
+  if(doy===(isCiv?266:1))status+=(isEs?" • 🟡 Equinoccio de Otoño.":" • 🟡 Autumn Equinox.");
+  if(doy===(isCiv?356:91))status+=(isEs?" • 🟡 Solsticio de Invierno.":" • 🟡 Winter Solstice.");
+  if(doy===(isCiv?3:105))status+=(isEs?" • 🟡 Perihelio (+145s/día).":" • 🟡 Perihelion (+145s/day).");
+  if(doy===(isCiv?80:182))status+=(isEs?" • 🟡 Equinoccio de Primavera.":" • 🟡 Spring Equinox.");
+  if(doy===(isCiv?172:274))status+=(isEs?" • 🟡 Solsticio de Verano.":" • 🟡 Summer Solstice.");
+  if(doy===(isCiv?186:288))status+=(isEs?" • 🟡 Afelio (-30.34s/día).":" • 🟡 Aphelion (-30.34s/day).");
+
   if(doy===365)status+=(isEs?" • 🟡 Salto +1.00s cada 62 años (omitido cada 4,340; restablecido cada 125,860).":" • 🟡 +1.00s every 62 yrs (omitted every 4,340; restored every 125,860).");
   let prefix="";
   if(yr===curOrbYear&&doy===curOrbDoy)prefix=isEs?"🔵 HOY • ":"🔵 TODAY • ";
@@ -617,7 +618,8 @@ function buildAlmanac(yr){
 
       cls+=isRest?" d-rest":isHalf?" d-half":" d-work";
       if(m===12&&d===5)cls+=" d-leap";
-      else if(ASTRO_DAYS.indexOf(","+dc+",")!==-1)cls+=" d-astro";
+      else if((calendarMode==="civil365"?",3,80,172,186,266,356,":ASTRO_DAYS).indexOf(","+dc+",")!==-1)cls+=" d-astro";
+
       if(yr===curOrbYear&&dc===curOrbDoy)cls+=" d-today";
       if(yr===searchYear&&dc===searchDoy)cls+=" d-search";
       html+='<div class="'+cls+'" onclick="showDayNote('+dc+',\''+mName+'\','+d+')">'+d+'</div>';
@@ -894,7 +896,8 @@ function update(){
   if(viewYear<0)viewYear=orb.yr;
   updateEraBanner(orb);
   updateEarth(uES);
-  updateMoon(rNow.getTime(),orb.mi);
+  updateMoon(rNow.getTime(),Math.floor((orb.astroDoy-1)/30));
+
   if(document.getElementById("almanacBox").classList.contains("open"))buildAlmanac(viewYear);
 
   const nSec=h*3600+mi*60+s+ms/1000,dur=(86400+orb.adj)/86400,eSec=nSec/dur,diff=eSec-nSec,absD=Math.abs(diff);
