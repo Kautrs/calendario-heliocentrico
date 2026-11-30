@@ -77,6 +77,47 @@ input,select{background:#111827;color:#fff;border:1px solid #374151;padding:8px 
 details{margin-top:.9rem;text-align:left;background:#090d16;border:1px solid #1f2937;border-radius:12px;padding:.75rem 1rem;font-size:.81rem;color:#d1d5db;line-height:1.45}
 summary{cursor:pointer;font-weight:600;color:#38bdf8}
 details p{margin:.6rem 0 0}
+
+
+
+/* Animación Swipe y Tema Dual Civil 365 (2026) vs Heliocéntrico (234) */
+header, .top-bar, .header { flex-wrap: wrap; max-width: 100%; }
+
+
+
+.mode-switch-btn { max-width: 100%; white-space: nowrap; }
+
+
+.mode-switch-btn {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(15, 23, 42, 0.9));
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  color: #f8fafc;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 215px;
+  justify-content: center;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+
+
+body.mode-helio .mode-switch-btn {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(15, 23, 42, 0.9));
+  border-color: rgba(56, 189, 248, 0.55);
+}
+.hero-swipe-anim {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+.hero-swipe-anim.slide-left { transform: translateX(-22px); opacity: 0.4; }
+.hero-swipe-anim.slide-right { transform: translateX(22px); opacity: 0.4; }
+
 </style>
 </head>
 <!-- FIN A -->
@@ -89,8 +130,13 @@ details p{margin:.6rem 0 0}
 <div class="card">
   <div class="top-bar hide-k">
     <div class="badge" id="topBadge">CALENDARIO HELIOCÉNTRICO • v1.2</div>
+
+<button id="btnToggleMode" class="mode-switch-btn" onclick="toggleCalendarMode()">
+  <span id="modeBtnIcon">☀️</span>
+  <span id="modeBtnText">Cambiar a Heliocéntrico</span>
+</button>
     <button class="lang-btn" id="langBtn" onclick="toggleLang()">🌐 EN</button>
-  </div>
+  <div id="heroMainCard" class="... hero-swipe-anim">
   <div class="clock" id="elasticClock">--:--:--</div>
   <div class="date-main" id="orbitalDate">Iniciando...</div>
   <div class="decade-sub" id="decadeInfo">--</div>
@@ -237,7 +283,29 @@ details p{margin:.6rem 0 0}
 <script>
 const EPOCH=Date.UTC(1793,10,17),LUNAR_REF=Date.UTC(2000,0,6,18,14,0),SYNODIC=29.53058867;
 let isEs=(navigator.language||"es").toLowerCase().indexOf("es")===0;
-const M_NAMES="I·Unario,II·Binario,III·Ternario,IV·Cuaternario,V·Quinario,VI·Senario,VII·Septenario,VIII·Octonario,IX·Nonario,X·Decenario,XI·Undecenario,XII·Duodenario,XIII·Péntada".split(",");
+
+let calendarMode = "civil365";
+const M_NAMES_HELIO = "I·Unario,II·Binario,III·Ternario,IV·Cuaternario,V·Quinario,VI·Senario,VII·Septenario,VIII·Octonario,IX·Nonario,X·Decenario,XI·Undecenario,XII·Duodenario,XIII·Péntada".split(",");
+const M_NAMES_CIVIL_ES = "Enero,Febrero,Marzo,Abril,Mayo,Junio,Julio,Agosto,Septiembre,Octubre,Noviembre,Diciembre,XIII·Péntada".split(",");
+const M_NAMES_CIVIL_EN = "January,February,March,April,May,June,July,August,September,October,November,December,XIII·Pentad".split(",");
+let M_NAMES = isEs ? M_NAMES_CIVIL_ES : M_NAMES_CIVIL_EN;
+
+function updateMonthNames() {
+  if (calendarMode === "civil365") {
+    M_NAMES = isEs ? M_NAMES_CIVIL_ES : M_NAMES_CIVIL_EN;
+  } else {
+    M_NAMES = M_NAMES_HELIO;
+  }
+  const selM = document.getElementById("icsMonth");
+  if (selM) {
+    for (let i = 0; i < 13 && i < selM.options.length; i++) {
+      selM.options[i].textContent = M_NAMES[i];
+    }
+  }
+}
+
+
+
 const MOON_ES="de la Cosecha,del Cazador,del Castor,Fría,del Lobo,de Nieve,del Gusano,Rosa,de las Flores,de Fresa,del Ciervo,del Esturión,de Transición".split(",");
 const MOON_EN="Harvest,Hunter's,Beaver,Cold,Wolf,Snow,Worm,Pink,Flower,Strawberry,Buck,Sturgeon,Cusp".split(",");
 const D_DATA="Primidi,Duodi,Tridi,Quartidi,Quintidi,Sextidi,Septidi,Octidi,Nonidi,Décadi".split(",");
@@ -248,6 +316,20 @@ let searchYear=-1,searchDoy=-1,searchGreg="",viewYear=-1,simDays=0;
 const selM=document.getElementById("icsMonth");
 for(let i=0;i<13;i++){const o=document.createElement("option");o.value=i;o.textContent=M_NAMES.at(i);selM.appendChild(o)}
 selM.value=3;
+function toggleCalendarMode() {
+  calendarMode = (calendarMode === "civil365") ? "helio" : "civil365";
+  document.body.classList.toggle("mode-helio", calendarMode === "helio");
+  updateMonthNames();
+  const btnIcon = document.getElementById("modeBtnIcon");
+  const btnText = document.getElementById("modeBtnText");
+  if (btnIcon) btnIcon.textContent = calendarMode === "civil365" ? "☀️" : "📅";
+  if (btnText) btnText.textContent = calendarMode === "civil365"
+    ? (isEs ? "Cambiar a Heliocéntrico" : "Switch to Heliocentric")
+    : (isEs ? "Volver a Civil 365" : "Back to Civil 365");
+  if (typeof buildYearMap === "function") buildYearMap();
+  if (typeof renderCal === "function") renderCal();
+}
+
 
 function applyLang(){
   document.documentElement.lang=isEs?"es":"en";
@@ -306,7 +388,8 @@ function applyLang(){
   if(document.getElementById("birthInput").value)calcBirth();
 }
 
-function toggleLang(){isEs=!isEs;applyLang();update()}
+function toggleLang(){isEs=!isEs;updateMonthNames();const _bt=document.getElementById("modeBtnText");if(_bt)_bt.textContent=calendarMode==="civil365"?(isEs?"Cambiar a Heliocéntrico":"Switch to Heliocentric"):(isEs?"Volver a Civil 365":"Back to Civil 365");applyLang();update()}
+
 applyLang();
 // FIN C1
 
@@ -350,7 +433,8 @@ function downloadICS(){
   let ics="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Calendario Heliocentrico//365//ES\r\n";
   for(let k=0;k<count;k++){
     const yr=curOrbYear+k;
-    const utcMs=EPOCH+((yr-1)*365+(doy-1))*86400000;
+    const utcMs=(calendarMode==="civil365"?EPOCH_CIVIL365:EPOCH)+((yr-(calendarMode==="civil365"?2026:1))*365+(doy-1))*86400000;
+
     const dt=new Date(utcMs),dtNext=new Date(utcMs+86400000);
     const s1=dt.getUTCFullYear()+pad(dt.getUTCMonth()+1)+pad(dt.getUTCDate());
     const s2=dtNext.getUTCFullYear()+pad(dtNext.getUTCMonth()+1)+pad(dtNext.getUTCDate());
@@ -484,14 +568,17 @@ function updateMoon(ms,mi){
 
 
 function showDayNote(doy,mName,dom){
+  const isCiv=(calendarMode==="civil365");
   const yr=(viewYear>0)?viewYear:curOrbYear;
-  const gDt=new Date(EPOCH+((yr-1)*365+(doy-1))*86400000);
+  const baseEpoch=isCiv?EPOCH_CIVIL365:EPOCH;
+  const baseYear=isCiv?2026:1;
+  const gDt=new Date(baseEpoch+((yr-baseYear)*365+(doy-1))*86400000);
   const gStr=pad(gDt.getUTCDate())+"/"+pad(gDt.getUTCMonth()+1)+"/"+gDt.getUTCFullYear();
   const isPentad=doy>360;
   const mod=(dom-1)%10;
-  const isRest=isPentad||(mod>=7);
-  const isHalf=!isPentad&&(mod===3);
+  const {isRest,isHalf}=getWorkFlags(isPentad?12:0,mod);
   let status=isRest?(isEs?"🔴 Un día normal de descanso.":"🔴 A normal rest day."):isHalf?(isEs?"🟠 Un día de medio-descanso (pausa de mitad de década).":"🟠 A half-rest day (mid-decade pause)."):(isEs?"🟢 Un día normal de trabajo.":"🟢 A normal work day.");
+
   if(doy===1)status+=(isEs?" • 🟡 Equinoccio de Otoño.":" • 🟡 Autumn Equinox.");
   if(doy===91)status+=(isEs?" • 🟡 Solsticio de Invierno.":" • 🟡 Winter Solstice.");
   if(doy===105)status+=(isEs?" • 🟡 Perihelio (+145s/día).":" • 🟡 Perihelion (+145s/day).");
@@ -514,16 +601,19 @@ function buildAlmanac(yr){
   if(nextL%4340===0&&nextL%125860!==0)nextL+=62;
   document.getElementById("almTitle").textContent=(isEs?"Almanaque • Año ":"Almanac • Year ")+yr;
   document.getElementById("almSecular").textContent=isLeap?(isEs?"¡Año de +1s!":"+1s Leap Year!"):((isEs?"Próx +1s: Año ":"Next +1s: Yr ")+nextL);
+
+
   document.getElementById("resetYearBtn").style.display=(yr!==curOrbYear)?"block":"none";
   let html="",dc=1;
   for(let m=0;m<13;m++){
     const mName=M_NAMES.at(m),maxD=m===12?5:30;
-    html+='<div class="m-card" style="'+(m===12?'grid-column:span 2':'')+'"><div class="m-name"><span>'+mName+'</span><span style="color:#6b7280;font-weight:400">'+(m===12?(isEs?'5d Festivo':'5d Holiday'):'3+½+3+3')+'</span></div><div class="m-days">';
+    html+='<div class="m-card" style="'+(m===12?'grid-column:span 2':'')+'"><div class="m-name"><span>'+mName+'</span><span style="color:#6b7280;font-weight:400">'+(m===12?(isEs?'5d Festivo':'5d Holiday'):(calendarMode==='civil365'?'3+3+½+3':'3+½+3+3'))+'</span></div><div class="m-days">';
+
     for(let d=1;d<=maxD;d++){
       let cls="d-cell";
       const mod=(d-1)%10;
-      const isRest=(m===12)||(mod>=7);
-      const isHalf=(m<12)&&(mod===3);
+      const {isRest,isHalf}=getWorkFlags(m,mod);
+
       cls+=isRest?" d-rest":isHalf?" d-half":" d-work";
       if(m===12&&d===5)cls+=" d-leap";
       else if(ASTRO_DAYS.indexOf(","+dc+",")!==-1)cls+=" d-astro";
@@ -578,19 +668,41 @@ function updateEraBanner(orb){
   else{b.textContent=isEs?"🌌 Órbita estable • Flujo cronométrico regular":"🌌 Stable orbit • Regular chronometric flow";b.classList.remove("show")}
 }
 
-function calcOrbital(utcMs){
-  const days=Math.floor((utcMs-EPOCH)/86400000),yr=Math.floor(days/365)+1,rem=((days%365)+365)%365;
-  const doy=rem+1,mi=Math.floor(rem/30),dom=(rem%30)+1,mName=M_NAMES.at(mi);
-  let adj=57.329315+87.670685*Math.cos(2*Math.PI*(doy-105)/365);
-  if(((yr%62===0&&yr%4340!==0)||yr%125860===0)&&mi===12&&dom===5)adj+=1;
-  const dec=Math.floor((dom-1)/10)+1,dName=D_DATA.at((dom-1)%10);
-  const mod=(dom-1)%10;
-  const isRest=(mi===12)||(mod>=7);
-  const isHalf=(mi<12)&&(mod===3);
-  const tag=isRest?(isEs?"🔴 Descanso":"🔴 Rest"):isHalf?(isEs?"🟠 Medio-descanso":"🟠 Half-rest"):(isEs?"🟢 Trabajo":"🟢 Work");
-  const dLine=mi===12?(dName+" • Péntada ("+tag+")"):(dName+(isEs?" • Década ":" • Decade ")+dec+"/3 • "+tag);
-  return{yr,doy,mi,dom,adj,label:mName,dLine,dName};
+
+
+
+const EPOCH_CIVIL365 = Date.UTC(2026, 0, 1);
+function getWorkFlags(mi, mod) {
+  if (mi === 12) return { isRest: true, isHalf: false };
+  if (calendarMode === "civil365") {
+    // 1 Ene arranca en descanso: 3 Descanso (0,1,2) + 3 Trabajo (3,4,5) + 1/2 Pausa (6) + 3 Trabajo (7,8,9)
+    return { isRest: mod <= 2, isHalf: mod === 6 };
+  }
+  return { isRest: mod >= 7, isHalf: mod === 3 };
 }
+
+function calcOrbital(utcMs) {
+  const isCiv = calendarMode === "civil365";
+  const baseEpoch = isCiv ? EPOCH_CIVIL365 : EPOCH;
+  const baseYear = isCiv ? 2026 : 1;
+  const days = Math.floor((utcMs - baseEpoch) / 86400000);
+  const yr = Math.floor(days / 365) + baseYear;
+  const rem = ((days % 365) + 365) % 365;
+  const doy = rem + 1, mi = Math.floor(rem / 30), dom = (rem % 30) + 1, mName = M_NAMES.at(mi);
+  // Mantiene la fase astronómica real (Perihelio/Afelio) desplazada 45 días en Civil 365
+  const astroDoy = isCiv ? (((doy + 44) % 365) + 1) : doy;
+  const helioYr = isCiv ? (yr - 1792) : yr;
+  let adj = 57.329315 + 87.670685 * Math.cos(2 * Math.PI * (astroDoy - 105) / 365);
+  if (((helioYr % 62 === 0 && helioYr % 4340 !== 0) || helioYr % 125860 === 0) && mi === 12 && dom === 5) adj += 1;
+  const dec = Math.floor((dom - 1) / 10) + 1, dName = D_DATA.at((dom - 1) % 10);
+  const mod = (dom - 1) % 10;
+  const { isRest, isHalf } = getWorkFlags(mi, mod);
+  const tag = isRest ? (isEs ? "🔴 Descanso" : "🔴 Rest") : isHalf ? (isEs ? "🟠 Medio-descanso" : "🟠 Half-rest") : (isEs ? "🟢 Trabajo" : "🟢 Work");
+  const dLine = mi === 12 ? (dName + " • Péntada (" + tag + ")") : (dName + (isEs ? " • Década " : " • Decade ") + dec + "/3 • " + tag);
+  return { yr, doy, mi, dom, adj, label: mName, dLine, dName };
+}
+
+
 
 function calcBirth(){
   const v=document.getElementById("birthInput").value;if(!v)return;
@@ -612,7 +724,9 @@ function calcBirth(){
 
 function makeOrbitalCard(){
   if(!searchGreg)return;
-  const ms=Date.UTC(+searchGreg.slice(0,4),+searchGreg.slice(5,7)-1,+searchGreg.slice(8,10));
+  const _now=new Date(Date.now()+simDays*86400000);
+const ms=Date.UTC(+searchGreg.slice(0,4),+searchGreg.slice(5,7)-1,+searchGreg.slice(8,10),_now.getUTCHours(),_now.getUTCMinutes(),_now.getUTCSeconds());
+
   const orb=calcOrbital(ms);
   const c=document.createElement("canvas");
   c.width=1080;c.height=1920;
@@ -632,7 +746,8 @@ function makeOrbitalCard(){
   g.fillText(isEs?"IDENTIDAD HELIOCÉNTRICA • ARCHIVO ASTRONÓMICO":"HELIOCENTRIC IDENTITY • ASTRONOMICAL ARCHIVE",540,175);
 
   g.fillStyle="#9ca3af";g.font="600 34px system-ui,sans-serif";
-  g.fillText((isEs?"AÑO HELIOCÉNTRICO ":"HELIOCENTRIC YEAR ")+orb.yr+"  •  "+(isEs?"DÍA ":"DAY ")+orb.doy+" / 365",540,245);
+  g.fillText((calendarMode==="civil365"?(isEs?"AÑO CIVIL 365 • ":"CIVIL 365 YEAR "): (isEs?"AÑO HELIOCÉNTRICO ":"HELIOCENTRIC YEAR "))+orb.yr+"  •  "+(isEs?"DÍA ":"DAY ")+orb.doy+" / 365",540,245);
+
 
   g.fillStyle="#f8fafc";g.font="800 128px system-ui,sans-serif";
   g.fillText(orb.dName.toUpperCase(),540,420);
@@ -641,8 +756,8 @@ function makeOrbitalCard(){
   g.fillText((isEs?"Día ":"Day ")+orb.dom+(isEs?" de ":" of ")+orb.label,540,515);
 
   const mod=(orb.dom-1)%10;
-  const isRest=(orb.mi===12)||(mod>=7);
-  const isHalf=(orb.mi<12)&&(mod===3);
+  const {isRest,isHalf}=getWorkFlags(orb.mi,mod);
+
   const pillCol=isRest?"#ef4444":isHalf?"#f97316":"#22c55e";
   const pillTxt=isRest?(isEs?"🔴 DESCANSO DEL COMITÉ":"🔴 COMMITTEE REST DAY"):isHalf?(isEs?"🟠 PAUSA ÁMBAR • MEDIO-DESCANSO":"🟠 AMBER PAUSE • HALF-REST"):(isEs?"🟢 JORNADA LABORAL ACTIVA":"🟢 ACTIVE WORK DAY");
   g.fillStyle="rgba(15,23,42,0.9)";g.strokeStyle=pillCol;g.lineWidth=4;
@@ -663,7 +778,9 @@ function makeOrbitalCard(){
   const oc=g.createRadialGradient(gx+26,gy-20,10,gx,gy,gr);
   oc.addColorStop(0,"#1d4ed8");oc.addColorStop(1,"#0c1e3a");
   g.fillStyle=oc;g.fillRect(gx-gr,gy-gr,gr*2,gr*2);
-  const cardLon=(-65)*Math.PI/180;
+  const utcFrac=(_now.getUTCHours()*3600+_now.getUTCMinutes()*60+_now.getUTCSeconds())/86400;
+const cardLon=(180-utcFrac*360)*Math.PI/180;
+
   g.fillStyle="#34d399";
   for(const row of LAND_STR){
     let started=false;
@@ -800,8 +917,21 @@ function update(){
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
 setInterval(update,100);update();
+(function(){
+  const card=document.getElementById("heroMainCard");
+  if(!card)return;
+  let sx=0,sy=0;
+  card.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  card.addEventListener("touchend",e=>{
+    const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4){
+      card.classList.add(dx<0?"slide-left":"slide-right");
+      setTimeout(()=>{toggleCalendarMode();card.classList.remove("slide-left","slide-right")},160);
+    }
+  },{passive:true});
+})();
+
 </script>
 </body>
 </html>
 <!-- FIN -->
-
