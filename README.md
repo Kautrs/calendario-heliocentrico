@@ -5,6 +5,7 @@
 
 🌐 **Aplicación en Vivo (Live PWA):** [https://kautrs.github.io/calendario-heliocentrico/](https://kautrs.github.io/calendario-heliocentrico/)
 
+
 ---
 
 ### 🖼️ Widget Incrustable y Escritorio (Offline)
@@ -15,7 +16,7 @@
 ```html
 <iframe src="https://kautrs.github.io/calendario-heliocentrico/widget.html" width="260" height="110" style="border:none;border-radius:16px;overflow:hidden" allowtransparency="true"></iframe>
 ```
-
+👉 **[Probar el Widget en vivo aquí](https://kautrs.github.io/calendario-heliocentrico/)**
 
 
 ---
