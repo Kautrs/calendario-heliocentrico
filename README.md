@@ -13,7 +13,7 @@
 * **Para incrustar en blogs, webs u OBS Studio:** Copia y pega este código:
 
 ```html
-<iframe src="https://kautrs.github.io/calendario-heliocentrico/" width="260" height="110" style="border:none;border-radius:16px;overflow:hidden" allowtransparency="true"></iframe>
+<iframe src="https://kautrs.github.io/calendario-heliocentrico.widget.html" width="260" height="110" style="border:none;border-radius:16px;overflow:hidden" allowtransparency="true"></iframe>
 ```
 
 
