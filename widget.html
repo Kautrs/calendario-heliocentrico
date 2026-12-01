@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Widget TUH • Heliocéntrico</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,sans-serif;background:transparent;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:6px}
+  .w-card{background:rgba(9,13,22,0.92);backdrop-filter:blur(8px);border:1px solid rgba(253,230,138,0.35);border-radius:16px;padding:12px 18px;text-align:center;color:#f8fafc;width:100%;max-width:260px;box-shadow:0 8px 24px rgba(0,0,0,0.5)}
+  .w-top{font-size:.65rem;font-weight:700;letter-spacing:.08em;color:#38bdf8;text-transform:uppercase;margin-bottom:2px}
+  .w-clock{font-size:2.1rem;font-weight:800;color:#fde68a;font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(253,230,138,0.25);line-height:1.1}
+  .w-sub{font-size:.76rem;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="w-card">
+  <div class="w-top" id="wLabel">☀️ TIEMPO UNIVERSAL HELIOCÉNTRICO</div>
+  <div class="w-clock" id="wClock">--:--:--</div>
+  <div class="w-sub" id="wSub">Cargando...</div>
+</div>
+
+<script src="./heliocentric.js"></script>
+<script>
+  function getDeltaColor(absH) {
+    const t = Math.min(12, Math.max(0, absH)) / 12;
+    const hue = Math.round(145 * Math.pow(1 - t, 1.35));
+    const sat = Math.round(Math.min(100, (t / 0.14) * 95));
+    const light = Math.round(98 - t * 44);
+    return `hsl(${hue}, ${sat}%, ${light}%)`;
+  }
+
+  function tick() {
+    if (typeof Heliocentric === "undefined") return;
+    // Calcula el desfase local automático desde la zona horaria del dispositivo
+    const localLon = -(new Date().getTimezoneOffset() / 60) * 15;
+    const data = Heliocentric.now({ longitude: localLon });
+    const dH = data.solarTelemetry.deltaHours;
+    const sign = dH >= 0 ? "+" : "-";
+    const col = getDeltaColor(Math.abs(dH));
+
+    document.getElementById("wClock").textContent = data.tuhTime;
+    document.getElementById("wSub").innerHTML =
+      `<span style="color:#9ca3af">${data.monthIndex}.${data.dayOfMonth}</span> • ` +
+      `<span style="color:${col}">Δ ${sign}${Math.abs(dH).toFixed(1)}h</span>`;
+  }
+  setInterval(tick, 200);
+  tick();
+</script>
+</body>
+</html>
