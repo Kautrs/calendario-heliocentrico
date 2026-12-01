@@ -5,7 +5,17 @@
 
 🌐 **Aplicación en Vivo (Live PWA):** [https://kautrs.github.io/calendario-heliocentrico/](https://kautrs.github.io/calendario-heliocentrico/)
 
+---
+
+### 🖼️ Widget Incrustable y Escritorio (Offline)
+
+* **Para escritorio (Windows/Mac/Linux):** Abre [widget.html](https://github.io) en Chrome o Edge y presiona **Instalar aplicación** en la barra de direcciones para fijarlo como una ventanita flotante sin conexión.
+* **Para incrustar en blogs, webs u OBS Studio:** Copia y pega este código:
+
+```html
 <iframe src="https://github.io" width="260" height="110" style="border:none;border-radius:16px;overflow:hidden" allowtransparency="true"></iframe>
+```
+
 
 
 ---
