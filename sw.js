@@ -1,5 +1,6 @@
 const CACHE = "heliocentrico-v2.0";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./heliocentric.js"];
+const ASSETS = ["./", "./index.html", "./manifest.json", "./heliocentric.js", "./widget.html"];
+
 
 
 self.addEventListener("install", e => {
