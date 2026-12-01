@@ -5,6 +5,9 @@
 
 🌐 **Aplicación en Vivo (Live PWA):** [https://kautrs.github.io/calendario-heliocentrico/](https://kautrs.github.io/calendario-heliocentrico/)
 
+<iframe src="https://github.io" width="260" height="110" style="border:none;border-radius:16px;overflow:hidden" allowtransparency="true"></iframe>
+
+
 ---
 
 ## 🌌 Manifiesto: El Fin de la Fragmentación Temporal
