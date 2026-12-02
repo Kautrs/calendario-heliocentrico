@@ -11,13 +11,30 @@
 <style>
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;background:#090d16;color:#f3f4f6;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;margin:0;padding:16px}
+
+
+
+
 body.kiosk{align-items:center;background:#000}
 body.kiosk .card{background:#000;border-color:transparent;max-width:600px;padding:1rem;display:flex;flex-direction:column;align-items:center}
+body.kiosk #heroMainCard{width:100%;display:flex;flex-direction:column;align-items:center;padding:0;background:#000;border-color:transparent}
 body.kiosk .clock{font-size:4.4rem}
-body.kiosk .hide-k{display:none!important}
+body.kiosk .hide-k,body.kiosk .rad-coord-box,body.kiosk .motto-quote,body.kiosk .tuo-pill-gold,body.kiosk .era-banner{display:none!important}
 body.kiosk .analog-box{order:-1;background:#000;border-color:transparent;margin-top:0;margin-bottom:.4rem;padding:.4rem}
 body.kiosk .analog-box svg{width:230px;height:230px}
-body.kiosk .btn-row{margin-top:.8rem}
+body.kiosk .btn-row{margin-top:.8rem;grid-template-columns:repeat(3,1fr)}
+
+
+
+body.mode-helio .date-main{color:#38bdf8}
+body:not(.mode-helio) .date-main{color:#F87338}
+
+
+
+
+
+
+
 .card{background:#111827;border:1px solid #1f2937;padding:1.8rem 1.4rem;border-radius:24px;max-width:460px;width:100%;text-align:center;margin:auto}
 .top-bar{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:.8rem}
 .badge{background:rgba(56,189,248,.15);color:#38bdf8;border:1px solid rgba(56,189,248,.3);font-weight:600;padding:5px 14px;border-radius:999px;font-size:.72rem;display:inline-block}
@@ -28,7 +45,9 @@ body.kiosk .btn-row{margin-top:.8rem}
 .rad-btn{background:#090d16;color:#f87171;border:1px solid rgba(239,68,68,.4);padding:4px 10px;border-radius:999px;font-size:.7rem;font-weight:700;cursor:pointer;min-width:86px;text-align:center}
 .rad-btn.on{background:rgba(239,68,68,.22);color:#fca5a5;border-color:#ef4444;box-shadow:0 0 8px rgba(239,68,68,.35)}
 
-body.radical-mode .clock{color:#fde68a;text-shadow:0 0 18px rgba(253,230,138,.28)}
+body.radical-mode .clock{color:#fde68a;text-shadow:0 0 18px rgba(253,230,138,.28);transition:color .2s ease}
+body.radical-mode.city-inspect .clock{color:#f8fafc;text-shadow:0 0 18px rgba(248,250,252,.25)}
+
 body.radical-mode #decadeInfo,
 body.radical-mode #gregorianRef,
 body.radical-mode #tuhSolarDisplay{display:none!important}
@@ -43,44 +62,72 @@ body.radical-mode .solar-arc-wrap{display:block}
 body.radical-mode .solar-arc-wrap{display:block}
 .rad-coord-box{display:none;margin:10px auto 12px;background:#070a12;border:1px solid #1f2937;border-radius:14px;padding:.75rem;text-align:left;box-shadow:inset 0 2px 10px rgba(0,0,0,.65)}
 body.radical-mode .rad-coord-box{display:block}
-.rad-lon-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #1f2937;flex-wrap:wrap}
-.rad-search-inp{flex:1;min-width:130px;padding:5px 9px;font-size:.78rem;background:#0f172a;border:1px solid #334155;border-radius:8px;color:#f8fafc}
-.rad-lon-inp{width:76px;padding:5px 6px;font-size:.78rem;text-align:center;font-variant-numeric:tabular-nums;background:#0f172a;border:1px solid #334155;border-radius:8px;color:#fde68a}
-#radCityTable{max-height:165px;overflow-y:auto;display:grid;grid-template-columns:1fr;gap:4px;padding-right:2px}
-.rad-city-row{display:flex;justify-content:space-between;align-items:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.73rem;padding:5px 8px;background:#0c1220;border:1px solid #1e293b;border-bottom:2px solid #04060b;border-radius:6px;cursor:pointer;transition:transform .1s,border-color .15s}
+
+
+.rad-lon-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #1f2937;flex-wrap:wrap}
+.rad-search-inp{flex:1 1 180px;min-width:150px;padding:6px 10px;font-size:.8rem;background:#0f172a;border:1px solid #334155;border-radius:8px;color:#f8fafc}
+.rad-lon-inp{width:78px;padding:6px 6px;font-size:.8rem;text-align:center;font-variant-numeric:tabular-nums;background:#0f172a;border:1px solid #334155;border-radius:8px;color:#fde68a;flex-shrink:0}
+#radCustomRes{white-space:nowrap;flex-shrink:0;font-size:.8rem!important}
+
+
+
+
+
+
+#radCityTable{max-height:260px;overflow-y:auto;display:grid;grid-template-columns:1fr;gap:7px;padding-right:3px}
+.rad-city-row{display:flex;flex-direction:column;gap:5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.76rem;padding:9px 11px;background:#0c1220;border:1px solid #1e293b;border-bottom:2px solid #04060b;border-radius:9px;cursor:pointer;transition:transform .1s,border-color .15s}
 .rad-city-row:hover{border-color:#38bdf8;background:#111c33}
 .rad-city-row.active{border-color:#38bdf8;background:rgba(56,189,248,.18);box-shadow:0 0 12px rgba(56,189,248,.22)}
-.rad-selected-banner{font-size:.76rem;color:#38bdf8;font-weight:700;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.25);padding:5px 10px;border-radius:8px}
+.rad-city-top{display:flex;justify-content:space-between;align-items:center;width:100%}
+.rad-city-bot{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:.74rem;padding-top:4px;border-top:1px solid rgba(30,41,59,.75)}
+.rad-selected-banner{font-size:.78rem;color:#38bdf8;font-weight:700;margin-bottom:10px;display:flex;flex-direction:column;gap:6px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.25);padding:9px 11px;border-radius:10px}
+.rad-sel-top{display:flex;justify-content:space-between;align-items:center;width:100%}
 
-.rad-iata{display:inline-block;background:#1e293b;color:#fde68a;font-weight:800;padding:1px 5px;border-radius:4px;margin-right:5px;font-size:.69rem;letter-spacing:.05em}
+
+
+
+
+
+
+.rad-sel-bot{display:flex;justify-content:space-between;align-items:center;width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.76rem;padding-top:5px;border-top:1px solid rgba(56,189,248,.2)}
+
+.rad-poles-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.rad-pole-pill{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);color:#fde68a;border-radius:8px;padding:5px 8px;font-size:.7rem;font-weight:700;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:background .15s,border-color .15s}
+.rad-pole-pill:hover{background:rgba(251,191,36,.2);border-color:#fbbf24}
+.rad-pole-sub{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.67rem;color:#fcd34d;opacity:.9}
+
+
+
+
+
+.rad-iata{display:inline-block;background:#1e293b;color:#fde68a;font-weight:800;padding:1px 6px;border-radius:4px;margin-right:6px;font-size:.7rem;letter-spacing:.05em}
 
 @media (min-width: 920px) {
-  body.radical-mode:not(.kiosk) .card {
-    grid-template-columns: 380px 1fr;
+  body.radical-mode:not(.kiosk) >.card {
+    grid-template-columns: 390px 1fr;
   }
   body.radical-mode:not(.kiosk) .rad-coord-box {
     grid-column: 2;
     grid-row: 2 / span 4;
     margin: 0;
-    padding: 1rem;
+    padding: 1.1rem;
   }
   body.radical-mode:not(.kiosk) #radCityTable {
     max-height: none;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
   }
 }
 
-
-
-
-body.radical-mode .rad-coord-box{display:block}
-.rad-lon-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #1f2937}
-.rad-lon-inp{width:84px;padding:4px 8px;font-size:.82rem;text-align:center;font-variant-numeric:tabular-nums}
-.rad-city-row{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;padding:4px 2px;border-bottom:1px solid rgba(31,41,55,.45);font-variant-numeric:tabular-nums}
-.rad-city-row:last-child{border-bottom:none}
-
 body.radical-mode .solar-arc-wrap { display: block; }
+body.radical-mode #cSecHand{display:none!important}
+
+
+
+
+
+
+
 
 
 
@@ -196,12 +243,16 @@ body.mode-helio .mode-switch-btn {
 .hero-swipe-anim.slide-right { transform: translateX(22px); opacity: 0.4; }
 
 
+
+
+
+
 /* Vista panorámica de 2 columnas solo en computadora (>= 920px) */
 @media (min-width: 920px) {
-  body:not(.kiosk) .card {
-    max-width: 1080px;
+  body:not(.kiosk) > .card {
+    max-width: 1120px;
     display: grid;
-    grid-template-columns: 420px 1fr;
+    grid-template-columns: 400px 1fr;
     column-gap: 24px;
     align-items: start;
     padding: 1.8rem 2rem;
@@ -211,9 +262,16 @@ body.mode-helio .mode-switch-btn {
   }
   body:not(.kiosk) #heroMainCard {
     grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.4rem 1.2rem;
     position: sticky;
     top: 16px;
     margin: 0;
+  }
+  body:not(.kiosk) #heroMainCard > * {
+    width: 100%;
   }
   body:not(.kiosk) .desk-right {
     grid-column: 2;
@@ -224,6 +282,43 @@ body.mode-helio .mode-switch-btn {
   body:not(.kiosk) .desk-right > * {
     margin-top: 0 !important;
   }
+  body.radical-mode:not(.kiosk) #heroMainCard {
+    display: contents;
+  }
+  body.radical-mode:not(.kiosk) #heroMainCard > :not(.rad-coord-box) {
+    grid-column: 1;
+  }
+  body.radical-mode:not(.kiosk) #heroMainCard > .rad-coord-box {
+    grid-column: 2;
+    grid-row: 2 / span 12;
+    margin: 0;
+    padding: 1.1rem;
+  }
+  body.radical-mode:not(.kiosk) #radCityTable {
+    max-height: none;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+
+   body.radical-mode:not(.kiosk) > .card {
+    grid-auto-flow: dense;
+  }
+  body.radical-mode:not(.kiosk) .rad-coord-box {
+    grid-column: 2;
+    grid-row: 2 / span 25;
+    margin: 0;
+    padding: 1.1rem;
+  }
+  body.radical-mode:not(.kiosk) .desk-right {
+    grid-column: 1;
+    margin-top: 12px;
+  }
+
+
+
+
+
 }
 
 @media (min-width: 920px) {
@@ -232,8 +327,11 @@ body.mode-helio .mode-switch-btn {
     order: 99;
   }
 }
-
 </style>
+
+
+
+
 </head>
 <!-- FIN A -->
 
@@ -250,15 +348,23 @@ body.mode-helio .mode-switch-btn {
   <span id="modeBtnIcon">☀️</span>
   <span id="modeBtnText">Cambiar a Heliocéntrico</span>
 </button>
-
 <button class="rad-btn" id="radBtn" onclick="toggleRadical()">🔥 Radical</button>
 
+
+
     <button class="lang-btn" id="langBtn" onclick="toggleLang()">🌐 EN</button>
+  </div>
 
   <div id="heroMainCard" class="card hero-swipe-anim">
 
-    <div class="clock" id="elasticClock">--:--:--</div>
 
+
+
+
+
+
+
+    <div class="clock" id="elasticClock">--:--:--</div>
 <div id="solarArcWrap" class="solar-arc-wrap">
   <svg width="210" height="34" viewBox="0 0 210 34">
     <path d="M 15 28 Q 105 -4 195 28" fill="none" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round"/>
@@ -275,12 +381,34 @@ body.mode-helio .mode-switch-btn {
 
 
     <div class="rad-coord-box" id="radCoordBox">
+
+
+
+    <div class="rad-poles-row" id="radPolesRow">
+      <div class="rad-pole-pill" id="radNearPill"><span>☀️ Meridiano TUH</span><span class="rad-pole-sub">--</span></div>
+      <div class="rad-pole-pill" id="radFarPill"><span>🌑 Antípoda TUH</span><span class="rad-pole-sub">--</span></div>
+    </div>
+
+
     <div class="rad-selected-banner" id="radSelectedBanner">
-      <span id="radSelName">📍 NRT • Tokio (+139.7°)</span>
-      <span id="radSelStatus" style="font-family:ui-monospace,monospace">--</span>
+      <div class="rad-sel-top">
+        <span id="radSelName">🏠 MTY • Monterrey (-100.3°, 25.7°N)</span>
+        <span id="radSelClock" style="font-family:ui-monospace,monospace;color:#f8fafc;font-weight:800">🕒 --:--:--</span>
+      </div>
+      <div class="rad-sel-bot" id="radSelStatus">--</div>
     </div>
 
     <div class="rad-lon-row">
+
+
+
+
+
+
+
+
+
+
       <input type="text" id="radCitySearch" class="rad-search-inp" placeholder="🔍 Ciudad, código (MTY, NRT)..." oninput="renderRadicalCoordFilter()">
       <input type="number" id="radLonInput" class="rad-lon-inp" min="-180" max="180" step="0.1" value="139.7" title="Longitud (°)" oninput="update()">
       <div id="radCustomRes" style="font-size:.76rem;font-weight:700;font-family:ui-monospace,monospace">--</div>
@@ -294,11 +422,15 @@ body.mode-helio .mode-switch-btn {
     <svg width="66" height="44" viewBox="0 0 82 52" style="flex-shrink:0">
       <ellipse cx="41" cy="26" rx="35" ry="20" fill="none" stroke="#1f2937" stroke-width="3.5"/>
 
-          <path id="orbitArc" fill="none" stroke="#F87338" stroke-width="3.5" stroke-linecap="round"/>
-      <circle cx="57" cy="26" r="5.5" fill="#FFF5E4"/>
+             <path id="orbitArc" fill="none" stroke="#F87338" stroke-width="3.5" stroke-linecap="round"/>
+   <ellipse cx="43" cy="26" rx="24" ry="14" fill="none" stroke="rgba(253,224,71,0.18)" stroke-width="1.2" stroke-dasharray="2 2"/>
+   <circle cx="57" cy="26" r="5.5" fill="#FFF5E4"/>
+   <circle id="venusDot" cx="67" cy="26" r="2.6" fill="#fde047"/>
+   <circle id="earthDot" cx="76" cy="26" r="4" fill="#38bdf8"/>
 
 
-      <circle id="earthDot" cx="76" cy="26" r="4" fill="#38bdf8"/>
+
+
     </svg>
     <div class="orbit-info">
       <div class="orbit-pct" id="orbitPct">Día -- / 365 (0.0%)</div>
@@ -380,14 +512,34 @@ body.mode-helio .mode-switch-btn {
     <div class="analog-leg" id="anaLeg">🔵 Segundo Elástico Heliocéntrico • ⚪ Segundo Civil (Fantasma)</div>
   </div>
 
+
+
+
+
+
+
+
+
+
+
+
  <div class="grid hide-k" id="telemetryGrid">
     <div class="box"><div class="box-title" id="localLabel">Hora Civil</div><div class="box-val" id="normalClock">--:--:--</div></div>
     <div class="box"><div class="box-title" id="uiOffset">Desfase Acumulado</div><div class="box-val" id="offsetInfo">--</div></div>
     <div class="box"><div class="box-title" id="uiTick">Duración del Segundo</div><div class="box-val" id="tickInfo">--</div></div>
     <div class="box"><div class="box-title" id="uiAdj">Ajuste Continuo (Hoy)</div><div class="box-val" id="dailyAdj">--</div></div>
   </div>
+</div>
 
 <div class="desk-right">
+
+
+
+
+
+
+
+
 
   <div class="almanac hide-k" id="almanacBox">
     <div class="alm-head">
@@ -433,15 +585,21 @@ body.mode-helio .mode-switch-btn {
     </div>
     <button class="btn btn-gold" id="icsBtn" style="margin-top:10px" onclick="downloadICS()">📥 Descargar Evento (.ics)</button>
   </div>
-  <details class="hide-k">
+
+
+   <details class="hide-k">
     <summary id="uiHowTitle">¿Cómo funciona el Calendario Heliocéntrico?</summary>
     <p id="uiHow1"><strong>Síntesis histórica y astronómica:</strong> El antiguo calendario <em>egipcio</em> logró la simetría perfecta (12 meses de 30 días + 5 días adicionales), pero se desfasaba de las estaciones al carecer de ajuste solar. Los calendarios <em>juliano y gregoriano</em> corrigieron el clima a costa de destruir esa simetría con meses irregulares y años bisiestos. En 1793, el calendario <em>revolucionario</em> intentó restaurar la geometría decimal, pero fracasó al imponer jornadas agotadoras de 9 días de trabajo por apenas 1 de descanso.</p>
     <p id="uiHow2">El <strong>Calendario Heliocéntrico</strong> es la síntesis dialéctica definitiva: conserva la simetría pura de 365 días (décadas de <strong>3d trabajo + ½ pausa ámbar + 3d trabajo + 3d descanso</strong> + Péntada de 5 días) y ancla la Tierra al Sol sin bisiestos mediante segundos elásticos continuos (+1s cada 62 años, omitido cada 4,340 y restablecido cada 125,860 años).</p>
+
+
+
+     <div style="margin-top:.85rem;text-align:center">
+      <button class="btn btn-gold" id="dlCapsuleBtn" onclick="downloadPortableCapsule()">💾 Descargar Cápsula Portátil (.html)</button>
+    </div>
    </details>
   </div>
 </div>
-
-
 
 <!-- FIN B -->
 
@@ -451,13 +609,27 @@ body.mode-helio .mode-switch-btn {
 <script>
 const EPOCH=Date.UTC(1793,10,17),EPOCH_CIVIL365=Date.UTC(2026,0,1),LUNAR_REF=Date.UTC(2000,0,6,18,14,0),SYNODIC=29.53058867;
 const _eqCache={};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function getAutumnEquinoxMeridian(gYr){
   if(_eqCache[gYr])return _eqCache[gYr];
   const VSOP_L0=[[3341656,4.6692568,6283.07585],[34894,4.6261,12566.1517],[3497,2.7441,5753.3849],[3418,2.8289,3.5231],[3136,3.6277,77713.7715],[2676,4.4181,7860.4194],[2343,6.1352,3930.2097],[1324,0.7425,11506.7698],[1273,2.0371,529.691],[1199,1.1096,1577.3435],[990,5.233,5884.927],[902,2.045,26.298],[857,3.508,398.149],[780,1.179,5223.694],[753,2.533,5507.553],[505,4.583,18849.228],[492,4.205,775.523],[357,2.92,0.067],[317,5.849,11790.629],[284,1.899,796.298],[271,0.315,10977.079],[243,0.345,5486.778],[206,4.806,2544.314],[205,1.869,5573.143],[202,2.458,6069.777],[156,0.833,213.299],[132,3.411,2942.463],[126,1.083,20.775],[115,0.645,0.98],[103,0.636,4694.003],[102,0.976,15720.839],[102,4.267,7.114],[99,6.21,2146.17],[98,0.68,155.42],[86,5.98,161000.69],[85,1.3,6275.96],[85,3.67,71430.7],[80,1.81,17260.15],[79,3.04,12036.46],[75,1.76,5088.63],[74,3.5,3154.69],[74,4.68,801.82],[70,0.83,9437.76],[62,3.98,8827.39],[61,1.82,7084.9],[57,2.78,6286.6],[56,4.39,14143.5],[56,3.47,6279.55],[52,0.19,12139.55],[52,1.33,1748.02],[51,0.28,5856.48],[49,0.49,1194.45],[41,5.37,8429.24],[41,2.4,19651.05],[39,6.17,10447.39],[37,6.04,10213.29],[37,2.57,1059.38],[36,1.71,2352.87],[36,1.78,6812.77]];
   const VSOP_L1=[[206059,2.678235,6283.07585],[4303,2.6351,12566.1517],[425,1.59,3.523],[119,5.796,26.298],[109,2.966,1577.344],[93,2.59,18849.23],[72,1.14,529.69],[68,1.87,398.15],[67,4.41,5507.55],[59,2.89,5223.69],[56,2.17,155.42],[45,0.4,796.3],[36,0.47,775.52],[29,2.65,7.11],[21,5.34,0.98],[19,1.85,5486.78],[19,4.97,213.3],[17,2.99,6275.96],[16,0.03,2544.31]];
   const VSOP_L2=[[8720,1.0721,6283.0758],[309,0.867,12566.152],[27,0.05,3.52],[16,5.19,26.3],[16,3.68,155.42]];
   const VSOP_L3=[[289,5.844,6283.076],[17,5.49,12566.15]];
-  function sunApparentLon(jde){
+  function sunState(jde){
     const tau=(jde-2451545)/365250,T=tau*10;
     const sum=arr=>arr.reduce((s,t)=>s+t[0]*Math.cos(t[1]+t[2]*tau),0);
     let L=(sum(VSOP_L0)+sum(VSOP_L1)*tau+sum(VSOP_L2)*tau*tau+sum(VSOP_L3)*tau*tau*tau)/1e8;
@@ -466,24 +638,50 @@ function getAutumnEquinoxMeridian(gYr){
     const Ls=(280.4665+36000.7698*T)*Math.PI/180;
     const Lm=(218.3165+481267.8813*T)*Math.PI/180;
     const dPsi=(-17.2*Math.sin(om)-1.32*Math.sin(2*Ls)-0.23*Math.sin(2*Lm)+0.21*Math.sin(2*om))/3600;
+    const dEps=(9.2*Math.cos(om)+0.57*Math.cos(2*Ls)+0.1*Math.cos(2*Lm)-0.09*Math.cos(2*om))/3600;
     const aberr=-20.4898/3600;
-    return lonDeg+dPsi+aberr;
+    return { appLon: lonDeg+dPsi+aberr, dPsi, dEps, tau, T };
   }
   const y0=(gYr-2000)/1000;
   let jde=2451810.21715+365242.01767*y0-0.11575*y0*y0+0.00337*y0*y0*y0+0.00078*y0*y0*y0*y0;
-  for(let i=0;i<5;i++){
-    const err=sunApparentLon(jde)-180;
-    jde-=err/0.98564736;
+  let st;
+  for(let i=0;i<6;i++){
+    st=sunState(jde);
+    jde-=(st.appLon-180)/0.98564736;
   }
+  st=sunState(jde);
+  const { tau, T, dPsi, dEps } = st;
+  const eps0=(23.43929111-(46.8150*T+0.00059*T*T-0.001813*T*T*T)/3600);
+  const epsRad=(eps0+dEps)*Math.PI/180;
+  const lamRad=st.appLon*Math.PI/180;
+  let alphaDeg=Math.atan2(Math.cos(epsRad)*Math.sin(lamRad),Math.cos(lamRad))*180/Math.PI;
+  alphaDeg=(alphaDeg%360+360)%360;
+  let L0=(280.4664567+360007.6982779*tau+0.03032028*tau*tau+(tau*tau*tau)/49931-(tau*tau*tau*tau)/15300-(tau*tau*tau*tau*tau)/2000000)%360;
+  if(L0<0)L0+=360;
+  let dEot=L0-0.0057183-alphaDeg+dPsi*Math.cos(epsRad);
+  dEot=((dEot+540)%360)-180;
+  const eotMin=4*dEot;
+
   const tCen=(gYr-2000)/100;
   const deltaT=63.86+33.45*tCen+32*tCen*tCen;
   const jdUt=jde-deltaT/86400;
   const utFrac=((jdUt+0.5)%1+1)%1;
-  const eotMin=7.42;
   let lonDeg=(0.5-utFrac)*360-(eotMin/60)*15;
   lonDeg=((lonDeg+540)%360)-180;
   return _eqCache[gYr]={lonDeg:lonDeg,offsetSec:(lonDeg/15)*3600};
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 const _savedLang=localStorage.getItem("helio_lang");
 let isEs=_savedLang?(_savedLang==="es"):((navigator.language||"es").toLowerCase().indexOf("es")===0);
@@ -491,14 +689,24 @@ let isEs=_savedLang?(_savedLang==="es"):((navigator.language||"es").toLowerCase(
 
 
 let radicalMode=localStorage.getItem("helio_radical")==="1";
+
+
+
+
 function toggleRadical(){
   radicalMode=!radicalMode;
+  lastElasticSec=-1;
   localStorage.setItem("helio_radical",radicalMode?"1":"0");
   document.body.classList.toggle("radical-mode",radicalMode);
   const rb=document.getElementById("radBtn");
   if(rb){rb.classList.toggle("on",radicalMode);rb.textContent=radicalMode?(isEs?"🔥 TUH Activo":"🔥 HUT Active"):(isEs?"🔥 Radical":"🔥 Radical");}
   update();
 }
+
+
+
+
+
 
 
 let calendarMode = localStorage.getItem("helio_cal") || "civil365";
@@ -621,10 +829,19 @@ document.getElementById("uiMotto").textContent=isEs?"“Para todos los hombres, 
 
   document.getElementById("uiHowTitle").textContent=isEs?"¿Cómo funciona el Calendario Heliocéntrico?":"How does the Heliocentric Calendar work?";
   document.getElementById("uiHow1").innerHTML=isEs?'<strong>Síntesis histórica y astronómica:</strong> El antiguo calendario <em>egipcio</em> logró la simetría perfecta (12 meses de 30 días + 5 días adicionales), pero se desfasaba de las estaciones al carecer de ajuste solar. Los calendarios <em>juliano y gregoriano</em> corrigieron el clima a costa de destruir esa simetría con meses irregulares y años bisiestos. En 1793, el calendario <em>revolucionario</em> intentó restaurar la geometría decimal, pero fracasó al imponer jornadas agotadoras de 9 días de trabajo por apenas 1 de descanso.':'<strong>Historical & Astronomical Synthesis:</strong> The ancient <em>Egyptian</em> calendar achieved perfect symmetry (12 months of 30 days + 5 epagomenal days) but drifted from the seasons without solar correction. The <em>Julian and Gregorian</em> calendars fixed the seasons at the cost of irregular months and leap years. In 1793, the <em>Revolutionary</em> calendar attempted to restore decimal symmetry, yet failed by enforcing exhausting 9-day workweeks with only 1 day of rest.';
-  document.getElementById("uiHow2").innerHTML=isEs?'El <strong>Calendario Heliocéntrico</strong> es la síntesis dialéctica definitiva: conserva la simetría pura de 365 días (décadas de <strong>3d trabajo + ½ pausa ámbar + 3d trabajo + 3d descanso</strong> + Péntada de 5 días) y ancla la Tierra al Sol sin bisiestos mediante segundos elásticos continuos (+1s cada 62 años, omitido cada 4,340 y restablecido cada 125,860 años).':'The <strong>Heliocentric Calendar</strong> is the final dialectical synthesis: it preserves pure 365-day symmetry (decades of <strong>3d work + ½ amber pause + 3d work + 3d rest</strong> + 5-day Pentad) and locks Earth to the Sun without leap days via continuous elastic seconds (+1s every 62 yrs, omitted every 4,340, and restored every 125,860 yrs).';
+
+
+
+    document.getElementById("uiHow2").innerHTML=isEs?'El <strong>Calendario Heliocéntrico</strong> es la síntesis dialéctica definitiva: conserva la simetría pura de 365 días...':'The <strong>Heliocentric Calendar</strong> is the final dialectical synthesis: it preserves pure 365-day symmetry...';
+'The <strong>Heliocentric Calendar</strong>...';
+  const dlBtn = document.getElementById("dlCapsuleBtn");
+  if (dlBtn) dlBtn.textContent = isEs ? "💾 Descargar Cápsula Portátil (.html)" : "💾 Download Portable Capsule (.html)";
   lastBuiltKey="";
   if(document.getElementById("birthInput").value)calcBirth();
 }
+
+
+
 
 function toggleLang(){isEs=!isEs;localStorage.setItem("helio_lang",isEs?"es":"en");updateMonthNames();const _bt=document.getElementById("modeBtnText");if(_bt)_bt.textContent=calendarMode==="civil365"?(isEs?"Cambiar a Heliocéntrico":"Switch to Heliocentric"):(isEs?"Volver a Civil 365":"Back to Civil 365");applyLang();update()}
 
@@ -660,9 +877,7 @@ if (radicalMode) {
   }
 }
 
-const savedLon = localStorage.getItem("helio_lon");
-const lonInp = document.getElementById("radLonInput");
-if (savedLon !== null && lonInp) lonInp.value = savedLon;
+
 
 // FIN C1
 
@@ -693,6 +908,81 @@ function syncIcsDay(){
   inp.value=v;
 }
 
+
+
+function downloadPortableCapsule() {
+  const nowNow = new Date();
+  const hYrNow = Math.floor(Math.floor((nowNow.getTime() - EPOCH) / 86400000) / 365) + 1;
+  const o1Exact = getAutumnEquinoxMeridian(1792 + hYrNow).offsetSec;
+  const o2Exact = getAutumnEquinoxMeridian(1793 + hYrNow).offsetSec;
+
+  const html = `<!DOCTYPE html>
+<html lang="${isEs ? "es" : "en"}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${isEs ? "Cápsula TUH • Tiempo Universal Heliocéntrico" : "HUT Capsule • Heliocentric Universal Time"}</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#090d16;color:#f8fafc;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:16px}
+.box{background:#111827;border:1px solid rgba(253,230,138,.4);border-radius:22px;padding:1.8rem 2rem;text-align:center;max-width:350px;width:100%;box-shadow:0 14px 36px rgba(0,0,0,.65)}
+.tag{font-size:.7rem;font-weight:700;letter-spacing:.12em;color:#38bdf8;text-transform:uppercase;margin-bottom:.5rem}
+.clk{font-size:3.1rem;font-weight:800;color:#fde68a;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(253,230,138,.3);line-height:1.05}
+.sub{font-size:.95rem;font-weight:700;color:#e2e8f0;margin-top:.65rem;font-variant-numeric:tabular-nums}
+.mer{font-size:.76rem;color:#fbbf24;margin-top:.35rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.ft{font-size:.7rem;color:#6b7280;margin-top:1rem;font-style:italic}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="tag">${isEs ? "☀️ Tiempo Universal Heliocéntrico" : "☀️ Heliocentric Universal Time"}</div>
+  <div class="clk" id="c">--:--:--</div>
+  <div class="sub" id="s">--</div>
+  <div class="mer" id="m">--</div>
+  <div class="ft">“${isEs ? "Para todos los hombres, para todos los tiempos" : "For all people, for all time"}”</div>
+</div>
+<script>
+const EPOCH=Date.UTC(1793,10,17),IS_ES=${isEs ? "true" : "false"},O1=${o1Exact},O2=${o2Exact};
+function pad(n){return String(Math.floor(n)).padStart(2,"0")}
+function run(){
+  const now=new Date(),raw=(now.getTime()-EPOCH)/86400000;
+  const yr=Math.floor(Math.floor(raw)/365)+1,rem=((Math.floor(raw)%365)+365)%365;
+  const doy=rem+1,mi=Math.floor(rem/30)+1,dom=(rem%30)+1,yFrac=(((raw%365)+365)%365)/365;
+  const adj=57.329315+87.670685*Math.cos(2*Math.PI*(doy-105)/365);
+  const uSec=now.getUTCHours()*3600+now.getUTCMinutes()*60+now.getUTCSeconds()+now.getUTCMilliseconds()/1000;
+  const uES=uSec/((86400+adj)/86400);
+  let df=O2-O1;
+  if(df>43200)df-=86400;if(df<-43200)df+=86400;
+  const off=O1+df*yFrac;
+  const tuh=((uES+off)%86400+86400)%86400;
+  const lon=((off/3600)*15+540)%360-180;
+  const lonStr=Math.abs(lon).toFixed(1)+"°"+(lon>=0?"E":"W");
+  const pct=(((doy-1+tuh/86400)/365)*100).toFixed(1);
+  document.getElementById("c").textContent=pad(tuh/3600)+":"+pad((tuh%3600)/60)+":"+pad(tuh%60);
+  document.getElementById("s").textContent=(IS_ES?"Año ":"Year ")+yr+" • "+mi+"."+dom+" ("+pct+"%)";
+  document.getElementById("m").textContent=(IS_ES?"Meridiano Equinoccio: ":"Equinox Meridian: ")+lonStr;
+}
+setInterval(run,50);run();
+<\/script>
+</body>
+</html>`;
+
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "capsula-tuh.html";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+
+
+
+
+
+
+
 function downloadICS(){
   const title=(document.getElementById("icsTitle").value||"").trim()||(isEs?"Evento Heliocéntrico":"Heliocentric Event");
   const mi=parseInt(document.getElementById("icsMonth").value,10);
@@ -706,11 +996,11 @@ function downloadICS(){
   for(let k=0;k<count;k++){
     const yr=curOrbYear+k;
     const utcMs=(calendarMode==="civil365"?EPOCH_CIVIL365:EPOCH)+((yr-(calendarMode==="civil365"?2026:1))*365+(doy-1))*86400000;
-
     const dt=new Date(utcMs),dtNext=new Date(utcMs+86400000);
     const s1=dt.getUTCFullYear()+pad(dt.getUTCMonth()+1)+pad(dt.getUTCDate());
     const s2=dtNext.getUTCFullYear()+pad(dtNext.getUTCMonth()+1)+pad(dtNext.getUTCDate());
-    ics+="BEGIN:VEVENT\r\nUID:helio-"+yr+"-"+doy+"-"+k+"@heliocentric\r\nDTSTAMP:"+s1+"T000000Z\r\nDTSTART;VALUE=DATE:"+s1+"\r\nDTEND;VALUE=DATE:"+s2+"\r\nSUMMARY:"+title+" ("+mLabel+" "+dom+", "+(isEs?"Año ":"Yr ")+yr+")\r\nEND:VEVENT\r\n";
+    const desc=(isEs?"Calendario Heliocéntrico • Día simétrico de 365 días (sin bisiestos). Ver en vivo: https://github.io":"Heliocentric Calendar • 365-day symmetric day (no leap years). Live view: https://github.io");
+    ics+="BEGIN:VEVENT\r\nUID:helio-"+yr+"-"+doy+"-"+k+"@heliocentric\r\nDTSTAMP:"+s1+"T000000Z\r\nDTSTART;VALUE=DATE:"+s1+"\r\nDTEND;VALUE=DATE:"+s2+"\r\nSUMMARY:"+title+" ("+mLabel+" "+dom+", "+(isEs?"Año ":"Yr ")+yr+")\r\nDESCRIPTION:"+desc+"\r\nEND:VEVENT\r\n";
   }
   ics+="END:VCALENDAR\r\n";
   const blob=new Blob([ics],{type:"text/calendar;charset=utf-8"});
@@ -719,6 +1009,8 @@ function downloadICS(){
   a.download="heliocentrico-"+mLabel.replace(/[^a-zA-Z0-9]/g,"")+"-"+dom+".ics";
   document.body.appendChild(a);a.click();document.body.removeChild(a);
 }
+
+
 
 function pad(n){return String(Math.floor(n)).padStart(2,"0")}
 function toggleAnalog(){document.getElementById("analogBox").classList.toggle("open")}
@@ -1134,14 +1426,44 @@ const cardLon=(180-utcFrac*360)*Math.PI/180;
   g.strokeStyle="rgba(56,189,248,0.45)";g.lineWidth=4;
   g.beginPath();g.arc(gx,gy,gr,0,Math.PI*2);g.stroke();
 
-  g.fillStyle="#fbbf24";
-  g.beginPath();g.arc(ox+165,oy,38,0,Math.PI*2);g.fill();
 
-  const ex=ox+rx*Math.cos(endAng),ey=oy+ry*Math.sin(endAng);
 
-  g.fillStyle="#38bdf8";
-  g.beginPath();g.arc(ex,ey,24,0,Math.PI*2);g.fill();
-  g.strokeStyle="#ffffff";g.lineWidth=5;g.stroke();
+
+  // Órbita interior de Venus
+  const vOx = ox + 20, vRx = 235, vRy = 132;
+  g.save();
+  g.strokeStyle = "rgba(253, 224, 71, 0.24)";
+  g.lineWidth = 4;
+  g.setLineDash([10, 10]);
+  g.beginPath(); g.ellipse(vOx, oy, vRx, vRy, 0, 0, Math.PI * 2); g.stroke();
+  g.restore();
+
+  // Sol en color exacto #FFF5E4 con halo sutil
+  g.save();
+  g.shadowColor = "#FFF5E4";
+  g.shadowBlur = 28;
+  g.fillStyle = "#FFF5E4";
+  g.beginPath(); g.arc(ox + 165, oy, 38, 0, Math.PI * 2); g.fill();
+  g.restore();
+
+  // Posición real de Venus en la fecha de la carta
+  const dJ2000 = (ms - 946728000000) / 86400000;
+  const Mv = ((50.4161 + 1.60213034 * dJ2000) % 360) * Math.PI / 180;
+  const Lv = ((181.9798 + 1.60213034 * dJ2000) * Math.PI / 180) + 0.0136 * Math.sin(Mv);
+  const vx = vOx + vRx * Math.cos(Lv), vy = oy + vRy * Math.sin(Lv);
+  g.fillStyle = "#fde047";
+  g.beginPath(); g.arc(vx, vy, 15, 0, Math.PI * 2); g.fill();
+
+  // Tierra con el color del modo activo (#F87338 Civil 365 / #38bdf8 Heliocéntrico)
+  const ex = ox + rx * Math.cos(endAng), ey = oy + ry * Math.sin(endAng);
+  g.fillStyle = calendarMode === "civil365" ? "#F87338" : "#38bdf8";
+  g.beginPath(); g.arc(ex, ey, 24, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "#ffffff"; g.lineWidth = 5; g.stroke();
+
+
+
+
+
 
   g.fillStyle="#94a3b8";g.font="600 30px system-ui,sans-serif";
   g.fillText((isEs?"POSICIÓN HELIOCÉNTRICA: ":"HELIOCENTRIC POSITION: ")+(((orb.doy-1)/365)*100).toFixed(1)+"%",540,1225);
@@ -1200,45 +1522,95 @@ function getDeltaColor(absHours) {
   return `hsl(${hue}, ${sat}%, ${light}%)`;
 }
 
+
+
+
+
+
+
+
 const WORLD_CITIES=[
-  ["APW","Apia",-171.8,1],["HNL","Honolulu",-157.9,1],["ANC","Anchorage",-149.9,1],["YXY","Whitehorse",-135.1,1],
-  ["YVR","Vancouver",-123.1,0],["SEA","Seattle",-122.3,0],["SFO","San Francisco",-122.4,0],["LAX","Los Ángeles",-118.2,1],
-  ["PHX","Phoenix",-112.1,0],["DEN","Denver",-105.0,1],["MTY","Monterrey",-100.3,1],["MEX","Ciudad de México",-99.1,0],
-  ["GDL","Guadalajara",-103.3,0],["CUN","Cancún",-86.8,0],["DFW","Dallas",-96.8,0],["IAH","Houston",-95.4,0],
-  ["ORD","Chicago",-87.6,1],["YYZ","Toronto",-79.4,0],["YUL","Montreal",-73.6,0],["JFK","Nueva York",-74.0,1],
-  ["MIA","Miami",-80.2,0],["HAV","La Habana",-82.4,0],["PTY","Panamá",-79.5,0],["BOG","Bogotá",-74.1,0],
-  ["LIM","Lima",-77.0,0],["SCL","Santiago",-70.7,1],["EZE","Buenos Aires",-58.4,1],["MVD","Montevideo",-56.2,0],
-  ["GRU","São Paulo",-46.6,1],["GIG","Río de Janeiro",-43.2,0],["CCS","Caracas",-66.9,0],["SJU","San Juan",-66.1,0],
-  ["RAI","Praia",-23.5,1],["KEF","Reikiavik",-21.9,1],["DUB","Dublín",-6.3,0],["LIS","Lisboa",-9.1,1],
-  ["MAD","Madrid",-3.7,1],["BCN","Barcelona",2.2,0],["LHR","Londres",0.0,1],["CDG","París",2.3,1],
-  ["AMS","Ámsterdam",4.9,0],["BRU","Bruselas",4.4,0],["FRA","Fráncfort",8.7,0],["ZRH","Zúrich",8.5,0],
-  ["FCO","Roma",12.5,1],["MXP","Milán",9.2,0],["VIE","Viena",16.4,0],["PRG","Praga",14.4,0],
-  ["WAW","Varsovia",21.0,0],["BER","Berlín",13.4,0],["CPH","Copenhague",12.6,0],["OSL","Oslo",10.8,0],
-  ["ARN","Estocolmo",18.1,0],["HEL","Helsinki",24.9,0],["ATH","Atenas",23.7,1],["IST","Estambul",29.0,0],
-  ["CAI","El Cairo",31.2,1],["JNB","Johannesburgo",28.0,0],["NBO","Nairobi",36.8,1],["LOS","Lagos",3.4,0],
-  ["CMN","Casablanca",-7.6,0],["TLV","Tel Aviv",34.8,0],["RUH","Riad",46.7,0],["DOH","Doha",51.5,0],
-  ["DXB","Dubái",55.3,1],["MOW","Moscú",37.6,0],["KHI","Karachi",67.0,1],["DEL","Nueva Delhi",77.2,1],
-  ["BOM","Bombay",72.9,0],["BLR","Bangalore",77.6,0],["DAC","Daca",90.4,1],["KTM","Katmandú",85.3,0],
-  ["BKK","Bangkok",100.5,1],["KUL","Kuala Lumpur",101.7,0],["SIN","Singapur",103.8,1],["CGK","Yakarta",106.8,0],
-  ["SGN","Ho Chi Minh",106.7,0],["HKG","Hong Kong",114.2,0],["TPE","Taipéi",121.5,0],["PEK","Pekín",116.4,1],
-  ["PVG","Shanghái",121.5,0],["MNL","Manila",121.0,1],["ICN","Seúl",127.0,1],["NRT","Tokio",139.7,1],
-  ["KIX","Osaka",135.5,0],["PER","Perth",115.9,0],["MEL","Melbourne",145.0,0],["SYD","Sídney",151.2,1],
-  ["BNE","Brisbane",153.0,0],["HIR","Honiara",160.0,1],["AKL","Auckland",174.8,1],["SUV","Suva",178.4,1]
+  ["APW","Apia",-171.8,-13.8,1],["HNL","Honolulu",-157.9,21.3,1],["ANC","Anchorage",-149.9,61.2,1],["YXY","Whitehorse",-135.1,60.7,1],
+  ["YVR","Vancouver",-123.1,49.3,0],["SEA","Seattle",-122.3,47.6,0],["SFO","San Francisco",-122.4,37.8,0],["LAX","Los Ángeles",-118.2,34.1,1],
+  ["PHX","Phoenix",-112.1,33.4,0],["DEN","Denver",-105.0,39.7,1],["MTY","Monterrey",-100.3,25.7,1],["MEX","Ciudad de México",-99.1,19.4,0],
+  ["GDL","Guadalajara",-103.3,20.7,0],["CUN","Cancún",-86.8,21.2,0],["DFW","Dallas",-96.8,32.8,0],["IAH","Houston",-95.4,29.8,0],
+  ["ORD","Chicago",-87.6,41.9,1],["YYZ","Toronto",-79.4,43.7,0],["YUL","Montreal",-73.6,45.5,0],["JFK","Nueva York",-74.0,40.7,1],
+  ["MIA","Miami",-80.2,25.8,0],["HAV","La Habana",-82.4,23.1,0],["PTY","Panamá",-79.5,9.0,0],["BOG","Bogotá",-74.1,4.7,0],
+  ["LIM","Lima",-77.0,-12.0,0],["SCL","Santiago",-70.7,-33.4,1],["EZE","Buenos Aires",-58.4,-34.6,1],["MVD","Montevideo",-56.2,-34.9,0],
+  ["GRU","São Paulo",-46.6,-23.5,1],["GIG","Río de Janeiro",-43.2,-22.9,0],["CCS","Caracas",-66.9,10.5,0],["SJU","San Juan",-66.1,18.5,0],
+  ["RAI","Praia",-23.5,14.9,1],["KEF","Reikiavik",-21.9,64.1,1],["DUB","Dublín",-6.3,53.3,0],["LIS","Lisboa",-9.1,38.7,1],
+  ["MAD","Madrid",-3.7,40.4,1],["BCN","Barcelona",2.2,41.4,0],["LHR","Londres",0.0,51.5,1],["CDG","París",2.3,48.9,1],
+  ["AMS","Ámsterdam",4.9,52.4,0],["BRU","Bruselas",4.4,50.8,0],["FRA","Fráncfort",8.7,50.1,0],["ZRH","Zúrich",8.5,47.4,0],
+  ["FCO","Roma",12.5,41.9,1],["MXP","Milán",9.2,45.5,0],["VIE","Viena",16.4,48.2,0],["PRG","Praga",14.4,50.1,0],
+  ["WAW","Varsovia",21.0,52.2,0],["BER","Berlín",13.4,52.5,0],["CPH","Copenhague",12.6,55.7,0],["OSL","Oslo",10.8,59.9,0],
+  ["ARN","Estocolmo",18.1,59.3,0],["HEL","Helsinki",24.9,60.2,0],["ATH","Atenas",23.7,38.0,1],["IST","Estambul",29.0,41.0,0],
+  ["CAI","El Cairo",31.2,30.0,1],["JNB","Johannesburgo",28.0,-26.2,0],["NBO","Nairobi",36.8,-1.3,1],["LOS","Lagos",3.4,6.5,0],
+  ["CMN","Casablanca",-7.6,33.6,0],["TLV","Tel Aviv",34.8,32.1,0],["RUH","Riad",46.7,24.7,0],["DOH","Doha",51.5,25.3,0],
+  ["DXB","Dubái",55.3,25.2,1],["MOW","Moscú",37.6,55.8,0],["KHI","Karachi",67.0,24.9,1],["DEL","Nueva Delhi",77.2,28.6,1],
+  ["BOM","Bombay",72.9,19.1,0],["BLR","Bangalore",77.6,13.0,0],["DAC","Daca",90.4,23.8,1],["KTM","Katmandú",85.3,27.7,0],
+  ["BKK","Bangkok",100.5,13.8,1],["KUL","Kuala Lumpur",101.7,3.1,0],["SIN","Singapur",103.8,1.3,1],["CGK","Yakarta",106.8,-6.2,0],
+  ["SGN","Ho Chi Minh",106.7,10.8,0],["HKG","Hong Kong",114.2,22.3,0],["TPE","Taipéi",121.5,25.0,0],["PEK","Pekín",116.4,39.9,1],
+  ["PVG","Shanghái",121.5,31.2,0],["MNL","Manila",121.0,14.6,1],["ICN","Seúl",127.0,37.6,1],["NRT","Tokio",139.7,35.7,1],
+  ["KIX","Osaka",135.5,34.7,0],["PER","Perth",115.9,-32.0,0],["MEL","Melbourne",145.0,-37.8,0],["SYD","Sídney",151.2,-33.9,1],
+  ["BNE","Brisbane",153.0,-27.5,0],["HIR","Honiara",160.0,-9.4,1],["AKL","Auckland",174.8,-36.8,1],["SUV","Suva",178.4,-18.1,1]
 ];
 
-let _filteredCities=WORLD_CITIES.filter(c=>c[3]===1);
+let _filteredCities=WORLD_CITIES.filter(c=>c[4]===1);
+
+
+
+
+
+
+
+
+
+function detectHomeCity(){
+  const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||"").toLowerCase();
+  if(!tz||tz.includes("utc")||tz.includes("reykjavik")||tz.includes("gmt"))return WORLD_CITIES[10]; // MTY • Monterrey
+  const map={monterrey:"MTY",mexico_city:"MEX",guadalajara:"GDL",cancun:"CUN",new_york:"JFK",chicago:"ORD",denver:"DEN",los_angeles:"LAX",phoenix:"PHX",toronto:"YYZ",vancouver:"YVR",bogota:"BOG",lima:"LIM",santiago:"SCL",buenos_aires:"EZE",sao_paulo:"GRU",madrid:"MAD",london:"LHR",paris:"CDG",berlin:"BER",rome:"FCO",tokyo:"NRT",seoul:"ICN",shanghai:"PVG",singapore:"SIN",sydney:"SYD",auckland:"AKL"};
+  const hit=Object.keys(map).find(k=>tz.includes(k));
+  if(hit){const c=WORLD_CITIES.find(x=>x[0]===map[hit]);if(c)return c;}
+  const off=new Date().getTimezoneOffset();
+  if(off===0)return WORLD_CITIES[10]; // Evita caer en Londres (0°) por privacidad del navegador
+  const estLon=-(off/60)*15;
+  return WORLD_CITIES.reduce((best,c)=>Math.abs(c[2]-estLon)<Math.abs(best[2]-estLon)?c:best,WORLD_CITIES[10]);
+}
+
+const HOME_CITY=detectHomeCity();
+let selectedCityCode=localStorage.getItem("helio_city_code")||"";
+let selectedCityLabel=HOME_CITY[0]+" • "+HOME_CITY[1];
+let activeLon=HOME_CITY[2];
+let activeLat=HOME_CITY[3];
+
+if(selectedCityCode){
+  const found=WORLD_CITIES.find(c=>c[0]===selectedCityCode);
+  if(found){selectedCityLabel=found[0]+" • "+found[1];activeLon=found[2];activeLat=found[3];}
+  else{selectedCityCode="";localStorage.setItem("helio_city_code","");}
+}
+const _initLonInp=document.getElementById("radLonInput");
+if(_initLonInp)_initLonInp.value=activeLon;
+
+
+
+
+
+
+
+
+
+
 
 function renderRadicalCoordFilter(){
   const qEl=document.getElementById("radCitySearch");
   const raw=(qEl?qEl.value:"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   if(!raw){
-    _filteredCities=WORLD_CITIES.filter(c=>c[3]===1);
+    _filteredCities=WORLD_CITIES.filter(c=>c[4]===1);
   }else{
     _filteredCities=WORLD_CITIES.filter(c=>{
       const code=c[0].toLowerCase();
       const name=c[1].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-      const lon=String(c[2]);
-      return code.includes(raw)||name.includes(raw)||lon.includes(raw);
+      return code.includes(raw)||name.includes(raw)||String(c[2]).includes(raw);
     });
   }
   const tbl=document.getElementById("radCityTable");
@@ -1246,21 +1618,55 @@ function renderRadicalCoordFilter(){
   update();
 }
 
-function getSolarPhaseEmoji(solarSec){
-  const h=(solarSec/3600)%24;
-  if(h>=5.5&&h<8.5)return isEs?"🌅 Amanecer":"🌅 Dawn";
-  if(h>=8.5&&h<16.5)return isEs?"☀️ Día":"☀️ Day";
-  if(h>=16.5&&h<19.5)return isEs?"🌇 Tarde":"🌇 Dusk";
-  return isEs?"🌙 Noche":"🌙 Night";
+function formatDeltaHMS(diffSeconds){
+  const sign=diffSeconds>=0?"+":"-";
+  const total=Math.floor(Math.abs(diffSeconds));
+  return `Δ ${sign}${pad(Math.floor(total/3600))}:${pad(Math.floor((total%3600)/60))}:${pad(total%60)}`;
 }
 
+function getSolarAltitudeDeg(solarSec,latDeg){
+  const decl=-23.44*Math.cos((2*Math.PI/365)*(curOrbDoy+10));
+  const dRad=decl*Math.PI/180,lRad=latDeg*Math.PI/180;
+  const ha=((solarSec/3600)-12)*15*Math.PI/180;
+  const sinAlt=Math.sin(lRad)*Math.sin(dRad)+Math.cos(lRad)*Math.cos(dRad)*Math.cos(ha);
+  return Math.asin(Math.max(-1,Math.min(1,sinAlt)))*180/Math.PI;
+}
 
-let selectedCityLabel=localStorage.getItem("helio_city")||"NRT • Tokio";
+function getSolarPhaseEmoji(solarSec,latDeg){
+  const alt=getSolarAltitudeDeg(solarSec,latDeg);
+  const h=(solarSec/3600)%24;
+  if(alt<-6)return isEs?"🌙 Noche":"🌙 Night";
+  if(alt<6)return h<12?(isEs?"🌅 Amanecer":"🌅 Dawn"):(isEs?"🌇 Atardecer":"🌇 Dusk");
+  return h<12?(isEs?"🌤️ Mañana":"🌤️ Morning"):(isEs?"☀️ Tarde":"☀️ Afternoon");
+}
 
-function selectRadicalCity(code,name,lon){
-  selectedCityLabel=code?`${code} • ${name}`:(isEs?"Coordenada libre":"Custom coordinate");
-  localStorage.setItem("helio_city",selectedCityLabel);
+function getAvailDot(solarSec,latDeg){
+  const h=(solarSec/3600)%24;
+  const alt=getSolarAltitudeDeg(solarSec,latDeg);
+  const mod=(curOrbDoy-1)%10;
+  const {isRest}=getWorkFlags(curOrbDoy>360?12:0,mod);
+  const awake=h>=7.5&&h<23.5;
+  const free=isRest?awake:(awake&&(h>=18.0||alt<-2));
+  return free?"🟢":"🔴";
+}
+
+function selectRadicalCity(code,name,lon,lat){
   const inp=document.getElementById("radLonInput");
+  if(selectedCityCode===code){
+    selectedCityCode="";
+    activeLon=HOME_CITY[2];
+    activeLat=HOME_CITY[3];
+    selectedCityLabel=HOME_CITY[0]+" • "+HOME_CITY[1];
+    localStorage.setItem("helio_city_code","");
+    if(inp)inp.value=activeLon;
+    update();
+    return;
+  }
+  selectedCityCode=code;
+  activeLon=lon;
+  activeLat=lat;
+  selectedCityLabel=`${code} • ${name}`;
+  localStorage.setItem("helio_city_code",code);
   if(inp)inp.value=lon;
   update();
 }
@@ -1270,55 +1676,169 @@ function renderRadicalCoord(uES,tuhES){
   if(qEl)qEl.placeholder=isEs?"🔍 Ciudad, código (MTY, NRT)...":"🔍 City, code (JFK, NRT)...";
 
   const inp=document.getElementById("radLonInput");
-  let userLon=parseFloat(inp?inp.value:139.7);
-  if(isNaN(userLon))userLon=0;
+  let userLon=parseFloat(inp?inp.value:activeLon);
+  if(isNaN(userLon))userLon=HOME_CITY[2];
   userLon=Math.max(-180,Math.min(180,userLon));
-  localStorage.setItem("helio_lon",userLon);
+  activeLon=userLon;
 
   const match=WORLD_CITIES.find(c=>Math.abs(c[2]-userLon)<0.05);
-  if(match)selectedCityLabel=`${match[0]} • ${match[1]}`;
-  else selectedCityLabel=isEs?"Coordenada libre":"Custom coordinate";
+  if(match){
+    selectedCityLabel=`${match[0]} • ${match[1]}`;
+    activeLat=match[3];
+  }else{
+    selectedCityLabel=isEs?"Coordenada libre":"Custom coordinate";
+  }
 
-  const calcLonData=(lon)=>{
+  let nearCity = WORLD_CITIES[0], farCity = WORLD_CITIES[0];
+  let minAbs = 99999, maxAbs = -1;
+  WORLD_CITIES.forEach(c => {
+    const sSec = ((uES + (c[2] / 15) * 3600) % 86400 + 86400) % 86400;
+    let df = sSec - tuhES;
+    if (df > 43200) df -= 86400;
+    if (df < -43200) df += 86400;
+    const ad = Math.abs(df);
+    if (ad < minAbs) { minAbs = ad; nearCity = c; }
+    if (ad > maxAbs) { maxAbs = ad; farCity = c; }
+  });
+  const nearEl = document.getElementById("radNearPill");
+  const farEl = document.getElementById("radFarPill");
+  if (nearEl) {
+    let nDiff = (((uES + (nearCity[2] / 15) * 3600) % 86400 + 86400) % 86400) - tuhES;
+    if (nDiff > 43200) nDiff -= 86400;
+    if (nDiff < -43200) nDiff += 86400;
+    nearEl.innerHTML = `<span>☀️ ${isEs ? "Cero TUH" : "HUT Zero"}: ${nearCity[0]} • ${nearCity[1]}</span><span class="rad-pole-sub">${formatDeltaHMS(nDiff)}</span>`;
+    nearEl.onclick = () => selectRadicalCity(nearCity[0], nearCity[1], nearCity[2], nearCity[3]);
+  }
+  if (farEl) {
+    let fDiff = (((uES + (farCity[2] / 15) * 3600) % 86400 + 86400) % 86400) - tuhES;
+    if (fDiff > 43200) fDiff -= 86400;
+    if (fDiff < -43200) fDiff += 86400;
+    farEl.innerHTML = `<span>🌑 ${isEs ? "Antípoda" : "Antipode"}: ${farCity[0]} • ${farCity[1]}</span><span class="rad-pole-sub">${formatDeltaHMS(fDiff)}</span>`;
+    farEl.onclick = () => selectRadicalCity(farCity[0], farCity[1], farCity[2], farCity[3]);
+  }
+
+
+  const calcLonData=(lon,lat)=>{
     const locSolarSec=((uES+(lon/15)*3600)%86400+86400)%86400;
-    let dH=(locSolarSec-tuhES)/3600;
-    if(dH>12)dH-=24;
-    if(dH<-12)dH+=24;
-    const absH=Math.abs(dH);
-    const sign=dH>=0?"+":"-";
-    const col=getDeltaColor(absH);
-    const emoji=getSolarPhaseEmoji(locSolarSec);
-    return {dStr:`Δ ${sign}${absH.toFixed(1)}h`,col,emoji};
+    let dSec=locSolarSec-tuhES;
+    if(dSec>43200)dSec-=86400;
+    if(dSec<-43200)dSec+=86400;
+    const col=getDeltaColor(Math.abs(dSec)/3600);
+    const emoji=getSolarPhaseEmoji(locSolarSec,lat);
+    const dot=getAvailDot(locSolarSec,lat);
+    const alt=getSolarAltitudeDeg(locSolarSec,lat);
+    return {dStr:formatDeltaHMS(dSec),col,emoji,dot,alt:alt.toFixed(0)+"°"};
   };
 
-  const cData=calcLonData(userLon);
-  const lonFmt=(userLon>=0?"+":"")+userLon.toFixed(1)+"°";
-  const nameEl=document.getElementById("radSelName");
-  const statEl=document.getElementById("radSelStatus");
-  if(nameEl)nameEl.textContent=`📍 ${selectedCityLabel} (${lonFmt})`;
-  if(statEl)statEl.innerHTML=`<span style="color:${cData.col}">${cData.dStr}</span> • <span style="color:#f8fafc">${cData.emoji}</span>`;
 
-  const resEl=document.getElementById("radCustomRes");
-  if(resEl)resEl.innerHTML=`<span style="color:${cData.col}">${cData.dStr}</span>`;
 
-  const tbl=document.getElementById("radCityTable");
-  if(tbl){
-    if(tbl.children.length!==_filteredCities.length){
-      tbl.innerHTML=_filteredCities.map((c,i)=>{
-        const lonTxt=(c[2]>=0?"+":"")+c[2].toFixed(1)+"°";
-        return `<div id="rcRow${i}" class="rad-city-row" onclick="selectRadicalCity('${c[0]}','${c[1]}',${c[2]})"><span><span class="rad-iata">${c[0]}</span><span style="color:#e5e7eb;font-weight:600">${c[1]}</span> <span style="color:#64748b;font-size:.66rem">${lonTxt}</span></span><span id="rcVal${i}">--</span></div>`;
+
+
+
+  const cData = calcLonData(userLon, activeLat);
+  const localSolarSec = ((uES + (userLon / 15) * 3600) % 86400 + 86400) % 86400;
+  const localSolarStr = pad(localSolarSec / 3600) + ":" + pad((localSolarSec % 3600) / 60) + ":" + pad(localSolarSec % 60);
+  const lonFmt = (userLon >= 0 ? "+" : "") + userLon.toFixed(1) + "°";
+  const latFmt = Math.abs(activeLat).toFixed(1) + "°" + (activeLat >= 0 ? "N" : "S");
+
+  const nameEl = document.getElementById("radSelName");
+  const clkEl = document.getElementById("radSelClock");
+  const statEl = document.getElementById("radSelStatus");
+  const homeTag = selectedCityCode ? "" : "🏠 ";
+  if (nameEl) nameEl.textContent = `${cData.dot} ${homeTag}${selectedCityLabel} (${lonFmt}, ${latFmt})`;
+  if (clkEl) clkEl.textContent = `🕒 ${localSolarStr}`;
+  if (statEl) statEl.innerHTML = `<span style="color:${cData.col};font-weight:800">${cData.dStr}</span><span style="color:#cbd5e1">${cData.emoji} (${cData.alt})</span>`;
+
+  const resEl = document.getElementById("radCustomRes");
+  if (resEl) resEl.innerHTML = `<span style="color:${cData.col}">${cData.dStr}</span>`;
+
+  const tbl = document.getElementById("radCityTable");
+  if (tbl) {
+    if (tbl.children.length !== _filteredCities.length) {
+      tbl.innerHTML = _filteredCities.map((c, i) => {
+        const lonTxt = (c[2] >= 0 ? "+" : "") + c[2].toFixed(1) + "°";
+        return `<div id="rcRow${i}" class="rad-city-row" onclick="selectRadicalCity('${c[0]}','${c[1]}',${c[2]},${c[3]})"><div class="rad-city-top"><span><span class="rad-iata">${c[0]}</span><span style="color:#e5e7eb;font-weight:700">${c[1]}</span></span><span style="color:#64748b;font-size:.68rem">${lonTxt}</span></div><div class="rad-city-bot" id="rcVal${i}">--</div></div>`;
       }).join("");
     }
-    _filteredCities.forEach((c,i)=>{
-      const row=document.getElementById("rcRow"+i);
-      if(row)row.classList.toggle("active",Math.abs(c[2]-userLon)<0.05);
-      const el=document.getElementById("rcVal"+i);
-      if(el){
-        const d=calcLonData(c[2]);
-        el.innerHTML=`<span style="color:${d.col};font-weight:700">${d.dStr}</span> • ${d.emoji}`;
+    _filteredCities.forEach((c, i) => {
+      const row = document.getElementById("rcRow" + i);
+      if (row) row.classList.toggle("active", selectedCityCode === c[0]);
+      const el = document.getElementById("rcVal" + i);
+      if (el) {
+        const d = calcLonData(c[2], c[3]);
+        el.innerHTML = `<span style="color:${d.col};font-weight:700">${d.dot} ${d.dStr}</span><span style="color:#cbd5e1">${d.emoji}</span>`;
       }
     });
   }
+}
+
+const ZODIAC_ES=["Aries","Tauro","Géminis","Cáncer","Leo","Virgo","Libra","Escorpio","Sagitario","Capricornio","Acuario","Piscis"];
+const ZODIAC_EN=["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+
+function updateVenus(ms){
+  const d=(ms-946728000000)/86400000;
+  const Mv=((50.4161+1.60213034*d)%360)*Math.PI/180;
+  const Lv=((181.9798+1.60213034*d)*Math.PI/180)+0.0136*Math.sin(Mv);
+  const rv=0.72333*(1-0.00677*Math.cos(Mv));
+
+  const vDot=document.getElementById("venusDot");
+  if(vDot){
+    vDot.setAttribute("cx",(43+24*Math.cos(Lv)).toFixed(2));
+    vDot.setAttribute("cy",(26+14*Math.sin(Lv)).toFixed(2));
+  }
+
+  const Le=((100.464+0.9856091*d)*Math.PI/180)+0.0334*Math.sin(((357.529+0.98560028*d)%360)*Math.PI/180);
+  const dx=rv*Math.cos(Lv)-Math.cos(Le);
+  const dy=rv*Math.sin(Lv)-Math.sin(Le);
+  const geoLon=((Math.atan2(dy,dx)*180/Math.PI)%360+360)%360;
+  return (isEs?ZODIAC_ES:ZODIAC_EN)[Math.floor(geoLon/30)];
+}
+
+
+let _zeroCache = { key: "", text: "", isNow: false };
+function getNextZeroCrossing(targetLon, baseMs) {
+  const dayBucket = Math.floor(baseMs / 86400000);
+  const key = targetLon.toFixed(1) + "_" + dayBucket + "_" + (isEs ? "es" : "en");
+  if (_zeroCache.key === key) return _zeroCache;
+
+  const getLonAt = (ms) => {
+    const rawD = (ms - EPOCH) / 86400000;
+    const hYr = Math.floor(Math.floor(rawD) / 365) + 1;
+    const yF = (((rawD % 365) + 365) % 365) / 365;
+    const e1 = getAutumnEquinoxMeridian(1792 + hYr);
+    const e2 = getAutumnEquinoxMeridian(1793 + hYr);
+    let df = e2.offsetSec - e1.offsetSec;
+    if (df > 43200) df -= 86400;
+    if (df < -43200) df += 86400;
+    return (((e1.offsetSec + df * yF) / 3600) * 15 + 540) % 360 - 180;
+  };
+
+  const lonDiff = (a, b) => ((a - b + 540) % 360) - 180;
+  const curDiff = lonDiff(getLonAt(baseMs), targetLon);
+  const code = selectedCityCode || HOME_CITY[0];
+
+  if (Math.abs(curDiff) <= 1.2) {
+    return _zeroCache = {
+      key, isNow: true,
+      text: isEs ? `✨ ¡HOY ${code} ES EL PUNTO 0 DEL PLANETA!` : `✨ TODAY ${code} IS PLANET ZERO POINT!`
+    };
+  }
+
+  let prevDiff = curDiff;
+  for (let d = 1; d <= 1650; d++) {
+    const tMs = baseMs + d * 86400000;
+    const nextDiff = lonDiff(getLonAt(tMs), targetLon);
+    if (Math.abs(nextDiff) <= 1.2 || (prevDiff > 0 && nextDiff <= 0 && Math.abs(prevDiff) < 90)) {
+      const dt = new Date(tMs);
+      const dStr = pad(dt.getUTCDate()) + "/" + pad(dt.getUTCMonth() + 1) + "/" + dt.getUTCFullYear();
+      return _zeroCache = {
+        key, isNow: false,
+        text: isEs ? `🎯 Punto 0 en ${code}: ~${d}d (${dStr})` : `🎯 Zero Point in ${code}: ~${d}d (${dStr})`
+      };
+    }
+    prevDiff = nextDiff;
+  }
+  return _zeroCache = { key, isNow: false, text: "" };
 }
 
 
@@ -1363,9 +1883,25 @@ const elUk=document.getElementById("tuoDisplay");if(elUk)elUk.textContent=ukLbl+
 
 
 
-   const now=new Date(Date.now()+simMs),city=now.getTimezoneOffset()===0?"UTC":"Local";
-  const y=now.getFullYear(),mo=now.getMonth(),d=now.getDate();
-  const h=now.getHours(),mi=now.getMinutes(),s=now.getSeconds(),ms=now.getMilliseconds();
+  const now = new Date(Date.now() + simMs);
+
+
+
+  const _sysTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  const _activeTz = (!_sysTz || _sysTz.includes("UTC") || _sysTz.includes("Reykjavik")) ? "America/Monterrey" : _sysTz;
+
+
+
+
+
+  const _parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: _activeTz, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+  }).formatToParts(now).reduce((a, p) => (a[p.type] = p.value, a), {});
+  const city = _activeTz.split("/").pop().replace(/_/g, " ");
+  const y = +_parts.year, mo = +_parts.month - 1, d = +_parts.day;
+  const h = (+_parts.hour) % 24, mi = +_parts.minute, s = +_parts.second, ms = now.getMilliseconds();
+
 
 
 
@@ -1377,12 +1913,19 @@ const elUk=document.getElementById("tuoDisplay");if(elUk)elUk.textContent=ukLbl+
   updateEraBanner(orb);
   updateEarth(uES);
   updateMoon(rNow.getTime(),Math.floor((orb.astroDoy-1)/30));
-
    if(document.getElementById("almanacBox").classList.contains("open"))buildAlmanac(viewYear);
 
-  const nSec=h*3600+mi*60+s+ms/1000,dur=(86400+uOrb.adj)/86400;
-  const tzOffsetSec=-now.getTimezoneOffset()*60;
-  const eSec=((uES+tzOffsetSec)%86400+86400)%86400,diff=eSec-nSec,absD=Math.abs(diff);
+
+
+
+  const nSec = h * 3600 + mi * 60 + s + ms / 1000, dur = (86400 + uOrb.adj) / 86400;
+  const elasticDriftSec = (uOrb.adj / 86400) * nSec;
+  const eSec = ((nSec - elasticDriftSec) % 86400 + 86400) % 86400, diff = eSec - nSec, absD = Math.abs(diff);
+
+
+
+
+
 
   let secPhase=Math.round((tuhES%60)-(eSec%60));
   if(secPhase>30)secPhase-=60;
@@ -1392,9 +1935,28 @@ const elUk=document.getElementById("tuoDisplay");if(elUk)elUk.textContent=ukLbl+
 
 
 
-    const mainSec=radicalMode?tuhES:eSec;
-  const curSec=Math.floor(mainSec);
-  if(curSec!==lastElasticSec){if(lastElasticSec!==-1)playTick(curSec%60===0);lastElasticSec=curSec}
+
+
+  const activeRadSec = selectedCityCode ? (((uES + (activeLon / 15) * 3600) % 86400 + 86400) % 86400) : tuhES;
+  const mainSec = radicalMode ? activeRadSec : eSec;
+  const curSec = Math.floor(mainSec);
+  if (curSec !== lastElasticSec) { if (lastElasticSec !== -1) playTick(curSec % 60 === 0); lastElasticSec = curSec; }
+  const legEl = document.getElementById("anaLeg");
+  if (legEl) legEl.textContent = radicalMode
+    ? (isEs ? "🔴 Pulso Solar Inevitable • Tiempo Heliocéntrico Real" : "🔴 Inevitable Solar Pulse • True Heliocentric Time")
+    : (isEs ? "🔵 Segundo Elástico Heliocéntrico • ⚪ Segundo Civil (Fantasma)" : "🔵 Elastic Heliocentric Second • ⚪ Civil Second (Ghost)");
+
+
+
+
+
+
+
+
+
+
+
+
 
   const tStr=pad(mainSec/3600)+":"+pad((mainSec%3600)/60)+":"+pad(mainSec%60);
   const locStr=pad(eSec/3600)+":"+pad((eSec%3600)/60)+":"+pad(eSec%60);
@@ -1432,50 +1994,88 @@ const ev=orb.astroDoy<45?(isEs?"Post-Equinoccio":"Post-Equinox"):orb.astroDoy<90
 
 
 
-  document.getElementById("orbitEvt").textContent=ev;
+    const venusConst = updateVenus(rNow.getTime());
+  document.getElementById("orbitEvt").textContent = ev + " • ♀ " + venusConst;
 
-  document.getElementById("elasticClock").textContent=tStr;
 
+
+
+
+
+
+
+
+
+
+
+
+
+  document.body.classList.toggle("city-inspect", radicalMode && Boolean(selectedCityCode));
 
   if (radicalMode) {
-    let deltaH = (eSec - tuhES) / 3600;
-    if (deltaH > 12) deltaH -= 24;
-    if (deltaH < -12) deltaH += 24;
-    const absH = Math.abs(deltaH);
-    const sign = deltaH >= 0 ? "+" : "-";
-    const col = getDeltaColor(absH);
-    renderRadicalCoord(uES,tuhES);
+    renderRadicalCoord(uES, tuhES);
+    const citySolarSec = ((uES + (activeLon / 15) * 3600) % 86400 + 86400) % 86400;
+    const citySolarStr = pad(citySolarSec / 3600) + ":" + pad((citySolarSec % 3600) / 60) + ":" + pad(citySolarSec % 60);
+    let deltaSec = citySolarSec - tuhES;
+    if (deltaSec > 43200) deltaSec -= 86400;
+    if (deltaSec < -43200) deltaSec += 86400;
+    const col = getDeltaColor(Math.abs(deltaSec) / 3600);
 
-    let secPhase = Math.round((tuhES % 60) - (eSec % 60));
-    if (secPhase > 30) secPhase -= 60;
-    if (secPhase < -30) secPhase += 60;
-    const phaseStr = (secPhase >= 0 ? "+" : "") + secPhase + "s";
+           const zInfo = getNextZeroCrossing(activeLon, rNow.getTime());
+    const zStyle = zInfo.isNow
+      ? "color:#fde68a;font-weight:800;text-shadow:0 0 10px rgba(253,230,138,.45)"
+      : "color:#94a3b8;font-weight:600";
+    const zLine = zInfo.text ? `<div style="font-size:.74em;margin-top:4px;${zStyle}">${zInfo.text}</div>` : "";
 
-    document.getElementById("orbitalDate").innerHTML = `<span style="color:#9ca3af">${orb.mi + 1}.${orb.dom}</span> • <span style="color:${col};text-shadow:0 0 12px ${col}55">Δ ${sign}${absH.toFixed(1)}h</span> <span style="color:#6b7280;font-size:.88em">(${phaseStr})</span>`;
+    if (selectedCityCode) {
+      document.getElementById("elasticClock").textContent = citySolarStr;
+      document.getElementById("orbitalDate").innerHTML = `<div style="color:#f8fafc;font-weight:700">📍 ${selectedCityLabel}</div><div style="font-size:.86em;margin-top:3px"><span style="color:#fde68a">TUH ${tuhTS}</span> • <span style="color:${col}">${formatDeltaHMS(deltaSec)}</span></div>${zLine}`;
+    } else {
+      document.getElementById("elasticClock").textContent = tuhTS;
+      document.getElementById("orbitalDate").innerHTML = `<div><span style="color:#9ca3af">${orb.mi + 1}.${orb.dom}</span> • <span style="color:${col};text-shadow:0 0 12px ${col}55">${formatDeltaHMS(deltaSec)}</span></div>${zLine}`;
+    }
 
-    const u = (deltaH + 12) / 24;
+
+    const u = ((deltaSec / 3600) + 12) / 24;
     const sx = (1 - u) * (1 - u) * 15 + 2 * (1 - u) * u * 105 + u * u * 195;
     const sy = (1 - u) * (1 - u) * 28 + 2 * (1 - u) * u * (-4) + u * u * 28;
     const sDot = document.getElementById("solarArcDot");
     if (sDot) { sDot.setAttribute("cx", sx.toFixed(1)); sDot.setAttribute("cy", sy.toFixed(1)); sDot.setAttribute("fill", col); }
   } else {
+    document.getElementById("elasticClock").textContent = tStr;
     document.getElementById("orbitalDate").textContent = (isEs ? "Día " : "Day ") + orb.dom + (isEs ? " de " : " of ") + orb.label + (isEs ? " • Año " : " • Year ") + orb.yr;
   }
 
 
 
+
+
+
+
+
+
+
+
   document.getElementById("decadeInfo").textContent=orb.dLine;
-
-
-
   document.getElementById("gregorianRef").textContent=city+": "+pad(d)+"/"+pad(mo+1)+"/"+y;
   document.getElementById("normalClock").textContent=pad(h)+":"+pad(mi)+":"+pad(s);
   document.getElementById("offsetInfo").textContent=(diff>=0?"+":"-")+Math.floor(absD/60)+"m "+(absD%60).toFixed(1)+"s";
   document.getElementById("tickInfo").textContent=dur.toFixed(6)+" s";
   document.getElementById("dailyAdj").textContent=(orb.adj>=0?"+":"")+orb.adj.toFixed(2)+" s";
 }
-if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
-setInterval(update,100);update();
+
+
+
+
+
+if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));
+
+
+
+
+
+
+setInterval(update,40);update();
 (function(){
   const card=document.getElementById("heroMainCard");
   if(!card)return;
