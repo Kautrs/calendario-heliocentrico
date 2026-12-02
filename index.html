@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090d16">
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta property="og:title" content="Calendario Heliocéntrico • Síntesis Cronométrica 365">
+
 <meta property="og:description" content="365 días simétricos, décadas de 10 días (3d trabajo + ½ pausa ámbar + 3d trabajo + 3d descanso) y segundos elásticos continuos.">
-<title>Calendario Heliocéntrico • v2.0</title>
+<title>Calendario Heliocéntrico • v3.0</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;background:#090d16;color:#f3f4f6;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;margin:0;padding:16px}
@@ -90,6 +92,14 @@ body.radical-mode .rad-coord-box{display:block}
 
 
 .rad-sel-bot{display:flex;justify-content:space-between;align-items:center;width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.76rem;padding-top:5px;border-top:1px solid rgba(56,189,248,.2)}
+
+
+.solar-countdown-list{display:flex;flex-direction:column;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(56,189,248,.2);width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.73rem}
+.sc-row{display:flex;justify-content:space-between;align-items:center;background:rgba(15,23,42,.65);padding:4px 8px;border-radius:6px;border:1px solid rgba(30,41,59,.9)}
+.sc-lbl{color:#cbd5e1;font-weight:600}
+.sc-val{color:#fde68a;font-weight:800;font-variant-numeric:tabular-nums}
+.sc-row.next{border-color:rgba(251,191,36,.55);background:rgba(251,191,36,.08)}
+
 
 .rad-poles-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
 .rad-pole-pill{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);color:#fde68a;border-radius:8px;padding:5px 8px;font-size:.7rem;font-weight:700;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:background .15s,border-color .15s}
@@ -389,7 +399,7 @@ body.radical-mode #telemetryGrid .box:last-child {
 <body>
 <div class="card">
   <div class="top-bar hide-k">
-    <div class="badge" id="topBadge">CALENDARIO HELIOCÉNTRICO • v2.0</div>
+    <div class="badge" id="topBadge">CALENDARIO HELIOCÉNTRICO • v3.0</div>
 
 <button id="btnToggleMode" class="mode-switch-btn" onclick="toggleCalendarMode()">
   <span id="modeBtnIcon">☀️</span>
@@ -443,6 +453,10 @@ body.radical-mode #telemetryGrid .box:last-child {
         <span id="radSelClock" style="font-family:ui-monospace,monospace;color:#f8fafc;font-weight:800">🕒 --:--:--</span>
       </div>
       <div class="rad-sel-bot" id="radSelStatus">--</div>
+
+      <div class="solar-countdown-list" id="solarCountdowns"></div>
+
+
     </div>
 
     <div class="rad-lon-row">
@@ -459,6 +473,10 @@ body.radical-mode #telemetryGrid .box:last-child {
       <input type="text" id="radCitySearch" class="rad-search-inp" placeholder="🔍 Ciudad, código (MTY, NRT)..." oninput="renderRadicalCoordFilter()">
       <input type="number" id="radLonInput" class="rad-lon-inp" min="-180" max="180" step="0.1" value="139.7" title="Longitud (°)" oninput="update()">
       <div id="radCustomRes" style="font-size:.76rem;font-weight:700;font-family:ui-monospace,monospace">--</div>
+
+
+      <button type="button" id="btnCalibrarSitio" class="btn btn-green" style="width:100%;margin-top:4px;font-size:.74rem" onclick="ejecutarCalibracionSitio()">🎯 Calibrar Sitio (60s GNSS)</button>
+
     </div>
     <div id="radCityTable"></div>
   </div>
@@ -470,7 +488,11 @@ body.radical-mode #telemetryGrid .box:last-child {
       <ellipse cx="41" cy="26" rx="35" ry="20" fill="none" stroke="#1f2937" stroke-width="3.5"/>
 
              <path id="orbitArc" fill="none" stroke="#F87338" stroke-width="3.5" stroke-linecap="round"/>
-   <ellipse cx="43" cy="26" rx="24" ry="14" fill="none" stroke="rgba(253,224,71,0.18)" stroke-width="1.2" stroke-dasharray="2 2"/>
+
+
+         <ellipse cx="45.4" cy="26" rx="25.3" ry="14.5" fill="none" stroke="rgba(253,224,71,0.22)" stroke-width="1.2" stroke-dasharray="2 2"/>
+
+
    <circle cx="57" cy="26" r="5.5" fill="#FFF5E4"/>
    <circle id="venusDot" cx="67" cy="26" r="2.6" fill="#fde047"/>
    <circle id="earthDot" cx="76" cy="26" r="4" fill="#38bdf8"/>
@@ -1703,32 +1725,77 @@ function getDeltaColor(absHours) {
 
 
 
-
 const WORLD_CITIES=[
-  ["APW","Apia",-171.8,-13.8,1],["HNL","Honolulu",-157.9,21.3,1],["ANC","Anchorage",-149.9,61.2,1],["YXY","Whitehorse",-135.1,60.7,1],
-  ["YVR","Vancouver",-123.1,49.3,0],["SEA","Seattle",-122.3,47.6,0],["SFO","San Francisco",-122.4,37.8,0],["LAX","Los Ángeles",-118.2,34.1,1],
-  ["PHX","Phoenix",-112.1,33.4,0],["DEN","Denver",-105.0,39.7,1],["MTY","Monterrey",-100.3,25.7,1],["MEX","Ciudad de México",-99.1,19.4,0],
-  ["GDL","Guadalajara",-103.3,20.7,0],["CUN","Cancún",-86.8,21.2,0],["DFW","Dallas",-96.8,32.8,0],["IAH","Houston",-95.4,29.8,0],
-  ["ORD","Chicago",-87.6,41.9,1],["YYZ","Toronto",-79.4,43.7,0],["YUL","Montreal",-73.6,45.5,0],["JFK","Nueva York",-74.0,40.7,1],
-  ["MIA","Miami",-80.2,25.8,0],["HAV","La Habana",-82.4,23.1,0],["PTY","Panamá",-79.5,9.0,0],["BOG","Bogotá",-74.1,4.7,0],
-  ["LIM","Lima",-77.0,-12.0,0],["SCL","Santiago",-70.7,-33.4,1],["EZE","Buenos Aires",-58.4,-34.6,1],["MVD","Montevideo",-56.2,-34.9,0],
-  ["GRU","São Paulo",-46.6,-23.5,1],["GIG","Río de Janeiro",-43.2,-22.9,0],["CCS","Caracas",-66.9,10.5,0],["SJU","San Juan",-66.1,18.5,0],
-  ["RAI","Praia",-23.5,14.9,1],["KEF","Reikiavik",-21.9,64.1,1],["DUB","Dublín",-6.3,53.3,0],["LIS","Lisboa",-9.1,38.7,1],
-  ["MAD","Madrid",-3.7,40.4,1],["BCN","Barcelona",2.2,41.4,0],["LHR","Londres",0.0,51.5,1],["CDG","París",2.3,48.9,1],
-  ["AMS","Ámsterdam",4.9,52.4,0],["BRU","Bruselas",4.4,50.8,0],["FRA","Fráncfort",8.7,50.1,0],["ZRH","Zúrich",8.5,47.4,0],
-  ["FCO","Roma",12.5,41.9,1],["MXP","Milán",9.2,45.5,0],["VIE","Viena",16.4,48.2,0],["PRG","Praga",14.4,50.1,0],
-  ["WAW","Varsovia",21.0,52.2,0],["BER","Berlín",13.4,52.5,0],["CPH","Copenhague",12.6,55.7,0],["OSL","Oslo",10.8,59.9,0],
-  ["ARN","Estocolmo",18.1,59.3,0],["HEL","Helsinki",24.9,60.2,0],["ATH","Atenas",23.7,38.0,1],["IST","Estambul",29.0,41.0,0],
-  ["CAI","El Cairo",31.2,30.0,1],["JNB","Johannesburgo",28.0,-26.2,0],["NBO","Nairobi",36.8,-1.3,1],["LOS","Lagos",3.4,6.5,0],
-  ["CMN","Casablanca",-7.6,33.6,0],["TLV","Tel Aviv",34.8,32.1,0],["RUH","Riad",46.7,24.7,0],["DOH","Doha",51.5,25.3,0],
-  ["DXB","Dubái",55.3,25.2,1],["MOW","Moscú",37.6,55.8,0],["KHI","Karachi",67.0,24.9,1],["DEL","Nueva Delhi",77.2,28.6,1],
-  ["BOM","Bombay",72.9,19.1,0],["BLR","Bangalore",77.6,13.0,0],["DAC","Daca",90.4,23.8,1],["KTM","Katmandú",85.3,27.7,0],
-  ["BKK","Bangkok",100.5,13.8,1],["KUL","Kuala Lumpur",101.7,3.1,0],["SIN","Singapur",103.8,1.3,1],["CGK","Yakarta",106.8,-6.2,0],
-  ["SGN","Ho Chi Minh",106.7,10.8,0],["HKG","Hong Kong",114.2,22.3,0],["TPE","Taipéi",121.5,25.0,0],["PEK","Pekín",116.4,39.9,1],
-  ["PVG","Shanghái",121.5,31.2,0],["MNL","Manila",121.0,14.6,1],["ICN","Seúl",127.0,37.6,1],["NRT","Tokio",139.7,35.7,1],
-  ["KIX","Osaka",135.5,34.7,0],["PER","Perth",115.9,-32.0,0],["MEL","Melbourne",145.0,-37.8,0],["SYD","Sídney",151.2,-33.9,1],
-  ["BNE","Brisbane",153.0,-27.5,0],["HIR","Honiara",160.0,-9.4,1],["AKL","Auckland",174.8,-36.8,1],["SUV","Suva",178.4,-18.1,1]
+  ["UWR","Isla Wrangel",-180,71.2,0],["FJI","Vanua Levu",-179,-16.6,0],["WLF","Wallis y Futuna",-178,-13.3,0],["NUI","Niue",-177,-19.0,0],["TON","Nukualofa",-176,-21.1,0],["WSM","Savaii",-175,-13.6,0],["ATB","Atolón Palmyra",-174,5.9,0],["MDY","Islas Midway",-173,28.2,0],["APW","Apia",-172,-13.8,1],["PPG","Pago Pago",-171,-14.3,0],
+  ["ATQ","Atqasuk",-170,70.5,0],["KIR","Kanton",-169,-2.8,0],["KOT","Kotzebue",-168,66.9,0],["NLG","Nelson Lagoon",-167,56.0,0],["DUT","Unalaska",-166,53.9,0],["OME","Nome",-165,64.5,0],["TLA","Teller",-164,65.3,0],["SDP","Sand Point",-163,55.3,0],["BET","Bethel",-162,60.8,0],["KVC","King Cove",-161,55.1,0],
+  ["LIH","Kauai",-160,22.1,0],["RAR","Rarotonga",-159,-21.2,0],["HNL","Honolulu",-158,21.3,1],["OGG","Maui",-157,20.8,0],["BRW","Utqiagvik",-156,71.3,0],["ITO","Hilo",-155,19.7,0],["KOD","Kodiak",-154,57.8,0],["ADQ","Isla Kodiak",-153,57.5,0],["HOM","Homer",-152,59.6,0],["ENA","Kenai",-151,60.6,0],
+  ["ANC","Anchorage",-150,61.2,1],["PPT","Papeete",-149,-17.5,0],["FAI","Fairbanks",-148,64.8,0],["VDZ","Valdez",-147,61.1,0],["CDV","Cordova",-146,60.5,0],["PAQ","Palmer",-145,61.6,0],["MNH","Manihiki",-144,-10.4,0],["TOG","Tok",-143,63.3,0],["EAG","Eagle",-142,64.8,0],["YAK","Yakutat",-141,59.5,0],
+  ["NUK","Nuku Hiva",-140,-8.9,0],["HIX","Hiva Oa",-139,-9.8,0],["KLU","Kluane",-138,61.0,0],["HJN","Haines Junction",-137,60.8,0],["HNS","Haines",-136,59.2,0],["YXY","Whitehorse",-135,60.7,1],["JNU","Juneau",-134,58.3,0],["PSG","Petersburg",-133,56.8,0],["WRG","Wrangell",-132,56.5,0],["KTN","Ketchikan",-131,55.3,0],
+  ["YPR","Prince Rupert",-130,54.3,0],["YXT","Terrace",-129,54.5,0],["YKI","Kitimat",-128,54.0,0],["YYD","Smithers",-127,54.8,0],["YBL","Campbell River",-126,50.0,0],["YCD","Nanaimo",-125,49.2,0],["YYJ","Victoria",-124,48.4,0],["YVR","Vancouver",-123,49.3,0],["SEA","Seattle",-122,47.6,0],["YKA","Kamloops",-121,50.7,0],
+  ["YLW","Kelowna",-120,49.9,0],["RNO","Reno",-119,39.5,0],["LAX","Los Ángeles",-118,34.1,1],["SAN","San Diego",-117,32.7,0],["BOI","Boise",-116,43.6,0],["LAS","Las Vegas",-115,36.2,0],["YYC","Calgary",-114,51.0,0],["YEG","Edmonton",-113,53.5,0],["PHX","Phoenix",-112,33.4,0],["SLC","Salt Lake City",-111,40.8,0],
+  ["TUS","Tucson",-110,32.2,0],["HMO","Hermosillo",-109,29.1,0],["LMM","Los Mochis",-108,25.8,0],["CUL","Culiacán",-107,24.8,0],["ELP","Ciudad Juárez",-106,31.7,0],["DEN","Denver",-105,39.7,1],["DGO","Durango",-104,24.0,0],["GDL","Guadalajara",-103,20.7,0],["AGU","Aguascalientes",-102,21.9,0],["BJX","León",-101,21.1,0],
+  ["MTY","Monterrey",-100,25.7,1],["MEX","Ciudad de México",-99,19.4,0],["PBC","Puebla",-98,19.0,0],["YWG","Winnipeg",-97,49.9,0],["VER","Veracruz",-96,19.2,0],["IAH","Houston",-95,29.8,0],["MCI","Kansas City",-94,39.1,0],["MSP","Minneapolis",-93,45.0,0],["VSA","Villahermosa",-92,18.0,0],["GUA","Ciudad de Guatemala",-91,14.6,0],
+  ["MSY","Nueva Orleans",-90,30.0,0],["SAL","San Salvador",-89,13.7,0],["ORD","Chicago",-88,41.9,1],["CUN","Cancún",-87,21.2,0],["MGA","Managua",-86,12.1,0],["ATL","Atlanta",-85,33.7,0],["SJO","San José",-84,9.9,0],["DTW","Detroit",-83,42.3,0],["HAV","La Habana",-82,23.1,0],["CLE","Cleveland",-81,41.5,0],
+  ["MIA","Miami",-80,25.8,0],["YYZ","Toronto",-79,43.7,0],["UIO","Quito",-78,-0.2,0],["LIM","Lima",-77,-12.0,0],["KIN","Kingston",-76,18.0,0],["PHL","Filadelfia",-75,40.0,0],["JFK","Nueva York",-74,40.7,1],["YUL","Montreal",-73,45.5,0],["PAP","Puerto Príncipe",-72,18.5,0],["BOS","Boston",-71,42.4,0],
+  ["SCL","Santiago",-70,-33.4,1],["SDQ","Santo Domingo",-69,18.5,0],["LPB","La Paz",-68,-16.5,0],["CCS","Caracas",-67,10.5,0],["SJU","San Juan",-66,18.5,0],["CBB","Cochabamba",-65,-17.4,0],["COR","Córdoba",-64,-31.4,0],["YFB","Iqaluit",-63,63.7,0],["POS","Puerto España",-62,10.7,0],["ROS","Rosario",-61,-33.0,0],
+  ["MAO","Manaus",-60,-3.1,0],["BGI","Bridgetown",-59,13.1,0],["EZE","Buenos Aires",-58,-34.6,1],["ASU","Asunción",-57,-25.3,0],["MVD","Montevideo",-56,-34.9,0],["PBM","Paramaribo",-55,5.8,0],["CAY","Cayena",-54,4.9,0],["YYT","San Juan de Terranova",-53,47.6,0],["GOH","Nuuk",-52,64.2,0],["POA","Porto Alegre",-51,-30.0,0],
+  ["MCP","Macapá",-50,0.0,0],["CWB","Curitiba",-49,-25.4,0],["BSB","Brasilia",-48,-15.8,0],["GRU","São Paulo",-47,-23.5,1],["CNF","Belo Horizonte",-46,-19.9,0],["SLZ","São Luís",-45,-2.5,0],["GIG","Río de Janeiro",-44,-22.9,0],["VIX","Vitória",-43,-20.3,0],["SSA","Salvador",-42,-13.0,0],["AJU","Aracaju",-41,-10.9,0],
+  ["MCZ","Maceió",-40,-9.7,0],["FOR","Fortaleza",-39,-3.7,0],["TAS2","Tasiilaq",-38,65.6,0],["NAT","Natal",-37,-5.8,0],["REC","Recife",-36,-8.0,0],["JPA","João Pessoa",-35,-7.1,0],["JDO","Juazeiro do Norte",-34,-7.2,0],["FNX","Fernando de Noronha",-33,-3.9,0],["GRY","Grytviken",-32,-54.3,0],["FLW","Flores (Azores)",-31,39.4,0],
+  ["CVU","Corvo (Azores)",-30,39.7,0],["HOR","Horta (Azores)",-29,38.5,0],["PIX","Pico (Azores)",-28,38.5,0],["TER","Terceira (Azores)",-27,38.7,0],["PDL","Ponta Delgada",-26,37.7,0],["SMA","Santa María (Azores)",-25,37.0,0],["RAI","Praia",-24,14.9,0],["BVC","Boa Vista",-23,16.1,0],["KEF","Reikiavik",-22,64.1,1],["SEL","Selfoss",-21,63.9,0],
+  ["VES","Vestmannaeyjar",-20,63.4,0],["VIK","Vík í Mýrdal",-19,63.4,0],["AKU","Akureyri",-18,65.7,0],["BJL","Banjul",-17,13.5,0],["DKR","Dakar",-16,14.7,0],["OXB","Bisáu",-15,11.9,0],["CKY","Conakri",-14,9.6,0],["FNA","Freetown",-13,8.5,0],["TDC","Tristán de Acuña",-12,-37.1,0],["ROB","Monrovia",-11,6.3,0],
+  ["NKC","Nuakchot",-10,18.1,0],["LIS","Lisboa",-9,38.7,1],["OPO","Oporto",-8,41.2,0],["RAK","Marrakech",-7,31.6,0],["DUB","Dublín",-6,53.3,0],["BFS","Belfast",-5,54.6,0],["MAD","Madrid",-4,40.4,1],["EDI","Edimburgo",-3,56.0,0],["MAN","Mánchester",-2,53.5,0],["ACC","Acra",-1,5.6,0],
+  ["LHR","Londres",0,51.5,1],["LFW","Lomé",1,6.1,0],["CDG","París",2,48.9,1],["LOS","Lagos",3,6.5,0],["BRU","Bruselas",4,50.8,0],["AMS","Ámsterdam",5,52.4,0],["GVA","Ginebra",6,46.2,0],["DUS","Düsseldorf",7,51.2,0],["ZRH","Zúrich",8,47.4,0],["FRA","Fráncfort",9,50.1,0],
+  ["TUN","Túnez",10,36.8,0],["OSL","Oslo",11,59.9,0],["FCO","Roma",12,41.9,1],["BER","Berlín",13,52.5,0],["PRG","Praga",14,50.1,0],["DLA","Duala",15,4.1,0],["VIE","Viena",16,48.2,0],["BTS","Bratislava",17,48.1,0],["ARN","Estocolmo",18,59.3,0],["BUD","Budapest",19,47.5,0],
+  ["BEG","Belgrado",20,44.8,0],["WAW","Varsovia",21,52.2,0],["TLL","Tallin",22,59.4,0],["MLA","La Valeta",23,35.9,0],["ATH","Atenas",24,38.0,1],["HEL","Helsinki",25,60.2,0],["OTP","Bucarest",26,44.4,0],["MSQ","Minsk",27,53.9,0],["JNB","Johannesburgo",28,-26.2,0],["IST","Estambul",29,41.0,0],
+  ["LED","San Petersburgo",30,59.9,0],["CAI","El Cairo",31,30.0,1],["NIC","Nicosia",32,35.2,0],["ANK","Ankara",33,39.9,0],["BEY","Beirut",34,33.9,0],["TLV","Tel Aviv",35,32.1,0],["AMM","Amán",36,31.9,0],["NBO","Nairobi",37,-1.3,1],["MOW","Moscú",38,55.8,0],["ADD","Adís Abeba",39,9.0,0],
+  ["NVR","Novorosíisk",40,44.7,0],["KRR","Krasnodar",41,45.0,0],["ROV","Rostov del Don",42,47.2,0],["SOC","Sochi",43,43.6,0],["EVN","Ereván",44,40.2,0],["TBS","Tiflis",45,41.7,0],["GYD","Bakú",46,40.4,0],["RUH","Riad",47,24.7,0],["KWI","Kuwait",48,29.4,0],["KZN","Kazán",49,55.8,0],
+  ["DOH","Doha",50,25.3,0],["IKA","Teherán",51,35.7,0],["BAH","Manama",52,26.2,0],["ISF","Isfahán",53,32.7,0],["AUH","Abu Dabi",54,24.5,0],["DXB","Dubái",55,25.2,1],["UFA","Ufá",56,54.7,0],["SEZ","Victoria (Seychelles)",57,-4.6,0],["MCT","Mascate",58,23.6,0],["ASB","Asjabad",59,37.9,0],
+  ["MHD","Mashhad",60,36.3,0],["SVX","Ekaterimburgo",61,56.8,0],["KBL","Kabul",62,34.5,0],["SKD","Samarcanda",63,39.7,0],["BHK","Bujará",64,39.8,0],["NCU","Nukus",65,42.5,0],["FRU","Biskek",66,42.9,0],["KHI","Karachi",67,24.9,1],["DYU","Dusambé",68,38.6,0],["TAS","Taskent",69,41.3,0],
+  ["KER","Kerguelen",70,-49.4,0],["NQZ","Astaná",71,51.2,0],["ISB","Islamabad",72,33.7,0],["BOM","Bombay",73,19.1,0],["LHE","Lahore",74,31.5,0],["ALA","Almatý",75,43.2,0],["KHG","Kasgar",76,39.5,0],["DEL","Nueva Delhi",77,28.6,1],["BLR","Bangalore",78,13.0,0],["HYD","Hyderabad",79,17.4,0],
+  ["MAA","Chennai",80,13.1,0],["CMB","Colombo",81,6.9,0],["KNU","Kanpur",82,26.4,0],["OVB","Novosibirsk",83,55.0,0],["LKO","Lucknow",84,26.8,0],["KTM","Katmandú",85,27.7,0],["PAT","Patna",86,25.6,0],["URC","Urumqi",87,43.8,0],["CCU","Calcuta",88,22.6,0],["PBH","Timbu",89,27.5,0],
+  ["DAC","Daca",90,23.8,1],["LXA","Lhasa",91,29.7,0],["CGP","Chittagong",92,22.4,0],["KJA","Krasnoyarsk",93,56.0,0],["AKY","Sittwe",94,20.1,0],["KNO","Medan",95,3.6,0],["RGN","Rangún",96,16.9,0],["NYT","Naipyidó",97,19.8,0],["CNX","Chiang Mai",98,18.8,0],["HKT","Phuket",99,7.9,0],
+  ["BKK","Bangkok",100,13.8,1],["UTH","Udon Thani",101,17.4,0],["KUL","Kuala Lumpur",102,3.1,0],["VTE","Vientián",103,18.0,0],["SIN","Singapur",104,1.3,1],["PNH","Nom Pen",105,11.6,0],["HAN","Hanói",106,21.0,0],["CGK","Yakarta",107,-6.2,0],["DAD","Da Nang",108,16.1,0],["BPN","Balikpapan",109,-1.2,0],
+  ["BDO","Bandung",110,-6.9,0],["SUB","Surabaya",111,-7.3,0],["CAN","Cantón",112,23.1,0],["SZX","Shenzhen",113,22.5,0],["HKG","Hong Kong",114,22.3,0],["BWN","Bandar Seri Begawan",115,4.9,0],["PER","Perth",116,-32.0,0],["PEK","Pekín",117,39.9,1],["CGO","Zhengzhou",118,34.7,0],["UPG","Makassar",119,-5.1,0],
+  ["HGH","Hangzhou",120,30.3,0],["MNL","Manila",121,14.6,1],["PVG","Shanghái",122,31.2,0],["CEB","Cebú",123,10.3,0],["TAO","Qingdao",124,36.1,0],["DVO","Dávao",125,7.1,0],["DIL","Dili",126,-8.6,0],["ICN","Seúl",127,37.6,1],["AMQ","Ambon",128,-3.7,0],["PUS","Busan",129,35.2,0],
+  ["YKS","Yakutsk",130,62.0,0],["DRW","Darwin",131,-12.5,0],["VVO","Vladivostok",132,43.1,0],["HIJ","Hiroshima",133,34.4,0],["ROR","Koror (Palaos)",134,7.5,0],["KIX","Osaka",135,34.7,0],["NGO","Nagoya",136,35.2,0],["ASP","Alice Springs",137,-23.7,0],["ADL","Adelaida",138,-34.9,0],["DJJ","Jayapura",139,-2.5,0],
+
+
+["NRT","Tokio",140,35.7,1],["SDJ","Sendai",141,38.3,0],["CTS","Sapporo",142,43.1,0],["KHV","Jabárovsk",143,48.5,0],["YAP","Yap",144,9.5,0],["MEL","Melbourne",145,-37.8,0],["GUM","Guam",146,13.5,0],["POM","Port Moresby",147,-9.4,0],["CBR","Canberra",148,-35.3,0],["CNS","Cairns",149,-16.9,0],
+
+["GDX","Magadán",150,59.6,0],["SYD","Sídney",151,-33.9,1],["TKK","Chuuk",152,7.4,0],["BNE","Brisbane",153,-27.5,0],["OOL","Gold Coast",154,-28.0,0],["LDH","Isla Lord Howe",155,-31.5,0],["GZO","Gizo",156,-8.1,0],["MUA","Munda",157,-8.3,0],["PNI","Pohnpei",158,6.9,0],["PKC","Petropávlovsk",159,53.0,0],
+
+["HIR","Honiara",160,-9.4,1],["KWA","Kwajalein",161,8.7,0],["SCZ","Santa Cruz",162,-10.7,0],["KSA","Kosrae",163,5.3,0],["BNY","Bellona",164,-11.3,0],["NOU","Numea",165,-22.3,0],["SON","Luganville",166,-15.5,0],["NLK","Isla Norfolk",167,-29.0,0],["VLI","Port Vila",168,-17.7,0],["TRW","Tarawa",169,1.3,0],
+
+["BIK","Biak",170,-1.2,0],["MAJ","Majuro",171,7.1,0],["TIH","Tikehau",172,-15.0,0],["WLG","Wellington",173,-41.3,0],["CHC","Christchurch",174,-43.5,0],["AKL","Auckland",175,-36.8,1],["NAN","Nadi",176,-17.8,0],["DYR","Anádyr",177,64.7,0],["SUV","Suva",178,-18.1,1],["FUN","Funafuti",179,-8.5,0]
 ];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 let _filteredCities=WORLD_CITIES.filter(c=>c[4]===1);
 
@@ -1742,7 +1809,7 @@ let _filteredCities=WORLD_CITIES.filter(c=>c[4]===1);
 
 function detectHomeCity(){
   const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||"").toLowerCase();
-  if(!tz||tz.includes("utc")||tz.includes("reykjavik")||tz.includes("gmt"))return WORLD_CITIES[10]; // MTY • Monterrey
+  if(!tz||tz.includes("utc")||tz.includes("reykjavik")||tz.includes("gmt"))return WORLD_CITIES[80]; // MTY • Monterrey
   const map={monterrey:"MTY",mexico_city:"MEX",guadalajara:"GDL",cancun:"CUN",new_york:"JFK",chicago:"ORD",denver:"DEN",los_angeles:"LAX",phoenix:"PHX",toronto:"YYZ",vancouver:"YVR",bogota:"BOG",lima:"LIM",santiago:"SCL",buenos_aires:"EZE",sao_paulo:"GRU",madrid:"MAD",london:"LHR",paris:"CDG",berlin:"BER",rome:"FCO",tokyo:"NRT",seoul:"ICN",shanghai:"PVG",singapore:"SIN",sydney:"SYD",auckland:"AKL"};
   const hit=Object.keys(map).find(k=>tz.includes(k));
   if(hit){const c=WORLD_CITIES.find(x=>x[0]===map[hit]);if(c)return c;}
@@ -1751,6 +1818,206 @@ function detectHomeCity(){
   const estLon=-(off/60)*15;
   return WORLD_CITIES.reduce((best,c)=>Math.abs(c[2]-estLon)<Math.abs(best[2]-estLon)?c:best,WORLD_CITIES[10]);
 }
+
+
+
+
+const GeoPrecision = (() => {
+  const STORAGE_KEY = 'calendario_heliocentrico_ubicacion_v1';
+
+  // Estado interno de la ubicación
+  let estado = {
+    lat: null,
+    lon: null,
+    altitud: 0,
+    precisionMetros: null,
+    fuente: 'NINGUNA', // 'CALIBRACION_SITIO', 'GPS_VIVO', 'CACHE_OFFLINE', 'MANUAL'
+    timestamp: null
+  };
+
+  // Cargar última ubicación guardada al iniciar (soporte 100% offline)
+  function cargarCache() {
+    try {
+      const guardado = localStorage.getItem(STORAGE_KEY);
+      if (guardado) {
+        estado = { ...JSON.parse(guardado), fuente: 'CACHE_OFFLINE' };
+      }
+    } catch (e) {
+      console.warn('No se pudo leer caché de ubicación:', e);
+    }
+    return estado;
+  }
+
+  function guardarCache(nuevaUbicacion) {
+    estado = { ...nuevaUbicacion, timestamp: Date.now() };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+    } catch (e) {
+      console.warn('No se pudo guardar caché:', e);
+    }
+  }
+
+  // NIVEL 1: GPS / GNSS de Alta Precisión (funciona sin internet)
+  function obtenerGPSVivo(timeoutMs = 15000) {
+    return new Promise((resolve, reject) => {
+      if (!('geolocation' in navigator)) {
+        return reject(new Error('Geolocalización no soportada en este dispositivo.'));
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const datos = {
+            lat: pos.coords.latitude,
+            lon: pos.coords.longitude,
+            altitud: pos.coords.altitude ?? 0,
+            precisionMetros: pos.coords.accuracy,
+            fuente: 'GPS_VIVO'
+          };
+          guardarCache(datos);
+          resolve(estado);
+        },
+        (err) => {
+          // Si falla el GPS (ej. dentro de un edificio), intenta usar el caché offline
+          const cache = cargarCache();
+          if (cache.lat !== null && cache.lon !== null) {
+            resolve(cache);
+          } else {
+            reject(err);
+          }
+        },
+        {
+          enableHighAccuracy: true, // Fuerza chip GNSS (GPS/GLONASS/Galileo) y no solo Wi-Fi
+          timeout: timeoutMs,
+          maximumAge: 0 // No acepta lecturas viejas del sistema
+        }
+      );
+    });
+  }
+
+  // NIVEL 2: Respaldo Manual (cuando no hay GPS ni caché, o el usuario elige coordenadas/ciudad)
+  function establecerManual(lat, lon, altitud = 0) {
+    const latNum = parseFloat(lat);
+    const lonNum = parseFloat(lon);
+    if (isNaN(latNum) || isNaN(lonNum) || latNum < -90 || latNum > 90 || lonNum < -180 || lonNum > 180) {
+      throw new Error('Coordenadas manuales inválidas.');
+    }
+    const datos = {
+      lat: latNum,
+      lon: lonNum,
+      altitud: parseFloat(altitud) || 0,
+      precisionMetros: null,
+      fuente: 'MANUAL'
+    };
+    guardarCache(datos);
+    return estado;
+  }
+
+  // MODO CALIBRACIÓN DE SITIO: Promedia lecturas GNSS durante N segundos filtrando ruido
+  function calibrarSitio({ duracionSegundos = 60, umbralMaximoMetros = 25, onProgreso = null } = {}) {
+    return new Promise((resolve, reject) => {
+      if (!('geolocation' in navigator)) {
+        return reject(new Error('GNSS no disponible.'));
+      }
+
+      const muestras = [];
+      const inicio = Date.now();
+      const duracionMs = duracionSegundos * 1000;
+
+      const watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          const acc = pos.coords.accuracy;
+          // Descarta lecturas con demasiado error (ej. rebote en edificios)
+          if (acc <= umbralMaximoMetros) {
+            // Ponderación inversa a la varianza (1 / accuracy^2): lecturas más precisas pesan más
+            const peso = 1 / (acc * acc);
+            muestras.push({
+              lat: pos.coords.latitude,
+              lon: pos.coords.longitude,
+              alt: pos.coords.altitude ?? 0,
+              acc,
+              peso
+            });
+          }
+
+          const transcurrido = Date.now() - inicio;
+          if (onProgreso) {
+            onProgreso({
+              porcentaje: Math.min(100, Math.round((transcurrido / duracionMs) * 100)),
+              muestrasValidas: muestras.length,
+              ultimaPrecision: acc
+            });
+          }
+
+          if (transcurrido >= duracionMs) {
+            navigator.geolocation.clearWatch(watchId);
+            finalizarCalibracion();
+          }
+        },
+        (err) => {
+          navigator.geolocation.clearWatch(watchId);
+          reject(err);
+        },
+        {
+          enableHighAccuracy: true,
+          maximumAge: 0,
+          timeout: 10000
+        }
+      );
+
+      // Seguro por si el reloj termina sin recibir un último evento
+      setTimeout(() => {
+        navigator.geolocation.clearWatch(watchId);
+        finalizarCalibracion();
+      }, duracionMs + 500);
+
+      function finalizarCalibracion() {
+        if (muestras.length === 0) {
+          return reject(new Error('No se obtuvieron lecturas GNSS lo suficientemente precisas. Intenta al aire libre.'));
+        }
+
+        let sumaPesos = 0;
+        let latPonderada = 0;
+        let lonPonderada = 0;
+        let altPonderada = 0;
+        let mejorPrecision = Infinity;
+
+        for (const m of muestras) {
+          sumaPesos += m.peso;
+          latPonderada += m.lat * m.peso;
+          lonPonderada += m.lon * m.peso;
+          altPonderada += m.alt * m.peso;
+          if (m.acc < mejorPrecision) mejorPrecision = m.acc;
+        }
+
+        // Mejora teórica del error estándar al promediar N muestras independientes
+        const precisionEstimada = +(mejorPrecision / Math.sqrt(muestras.length)).toFixed(2);
+
+        const resultado = {
+          lat: +(latPonderada / sumaPesos).toFixed(8),
+          lon: +(lonPonderada / sumaPesos).toFixed(8),
+          altitud: +(altPonderada / sumaPesos).toFixed(2),
+          precisionMetros: precisionEstimada,
+          muestrasUsadas: muestras.length,
+          fuente: 'CALIBRACION_SITIO'
+        };
+
+        guardarCache(resultado);
+        resolve(estado);
+      }
+    });
+  }
+
+  return {
+    cargarCache,
+    obtenerGPSVivo,
+    establecerManual,
+    calibrarSitio,
+    getEstado: () => estado
+  };
+})();
+
+
+
 
 const HOME_CITY=detectHomeCity();
 let selectedCityCode=localStorage.getItem("helio_city_code")||"";
@@ -1772,7 +2039,68 @@ if(_initLonInp)_initLonInp.value=activeLon;
 
 
 
+// Conectar Nivel 1 (GPS + Caché Offline) con las coordenadas activas del reloj
+(async function iniciarGeoNivel1() {
+  // 1. Si hay caché offline previo, aplícalo al instante
+  const cache = GeoPrecision.cargarCache();
+  if (cache.lat !== null && cache.lon !== null && !selectedCityCode) {
+    activeLat = cache.lat;
+    activeLon = cache.lon;
+    selectedCityLabel = `📍 GNSS (${cache.lat.toFixed(4)}°, ${cache.lon.toFixed(4)}°)`;
+    if (_initLonInp) _initLonInp.value = activeLon;
+  }
 
+  // 2. Intenta obtener GPS vivo de alta precisión en segundo plano
+  try {
+    const gps = await GeoPrecision.obtenerGPSVivo();
+    if (!selectedCityCode) {
+      activeLat = gps.lat;
+      activeLon = gps.lon;
+      selectedCityLabel = `🛰️ GPS (${gps.lat.toFixed(4)}°, ${gps.lon.toFixed(4)}°)`;
+      if (_initLonInp) _initLonInp.value = activeLon;
+      if (typeof update === "function") update();
+    }
+  } catch (_) {
+    // Nivel 2: Si no hay GPS ni permiso, conserva detectHomeCity() y el selector manual
+  }
+})();
+
+
+
+
+
+async function ejecutarCalibracionSitio() {
+  const btn = document.getElementById("btnCalibrarSitio");
+  if (!btn || btn.disabled) return;
+  btn.disabled = true;
+  selectedCityCode = "";
+  localStorage.setItem("helio_city_code", "");
+
+  try {
+    const res = await GeoPrecision.calibrarSitio({
+      duracionSegundos: 60,
+      umbralMaximoMetros: 150,
+      onProgreso: ({ porcentaje, muestrasValidas, ultimaPrecision }) => {
+        btn.textContent = isEs
+          ? `📡 Calibrando ${porcentaje}% (${muestrasValidas} muestras • ±${Math.round(ultimaPrecision)}m)`
+          : `📡 Calibrating ${porcentaje}% (${muestrasValidas} samples • ±${Math.round(ultimaPrecision)}m)`;
+      }
+    });
+    activeLat = res.lat;
+    activeLon = res.lon;
+    selectedCityLabel = `🎯 Sitio (±${res.precisionMetros}m)`;
+    const inp = document.getElementById("radLonInput");
+    if (inp) inp.value = activeLon;
+    btn.textContent = isEs
+      ? `✅ Calibrado (±${res.precisionMetros}m • ${res.muestrasUsadas} muestras)`
+      : `✅ Calibrated (±${res.precisionMetros}m • ${res.muestrasUsadas} samples)`;
+    update();
+  } catch (err) {
+    btn.textContent = isEs ? "⚠️ Sin señal GNSS precisa (reintentar)" : "⚠️ Weak GNSS signal (retry)";
+  } finally {
+    btn.disabled = false;
+  }
+}
 
 
 
@@ -1806,8 +2134,56 @@ function getSolarAltitudeDeg(solarSec,latDeg){
   const dRad=decl*Math.PI/180,lRad=latDeg*Math.PI/180;
   const ha=((solarSec/3600)-12)*15*Math.PI/180;
   const sinAlt=Math.sin(lRad)*Math.sin(dRad)+Math.cos(lRad)*Math.cos(dRad)*Math.cos(ha);
-  return Math.asin(Math.max(-1,Math.min(1,sinAlt)))*180/Math.PI;
+
+
+
+    const trueAlt = Math.asin(Math.max(-1,Math.min(1,sinAlt)))*180/Math.PI;
+  const altM = (typeof GeoPrecision !== "undefined" && GeoPrecision.getEstado().altitud) || 0;
+  return trueAlt + AstroPhysicsPhase2.getRefractionDeg(trueAlt, altM);
+
 }
+
+
+
+function getSolarEventCountdowns(localSolarSec, latDeg, altMetros = 0) {
+  const hDoy = (((Math.floor((Date.now() + simDays * 86400000 - EPOCH) / 86400000) % 365) + 365) % 365) + 1;
+  const decl = -23.439 * Math.sin((2 * Math.PI / 365) * (hDoy - 1));
+  const dRad = decl * Math.PI / 180;
+  const lRad = latDeg * Math.PI / 180;
+
+  // Ángulo horario en segundos desde el mediodía solar para una altitud geométrica dada
+  const getHalfDaySec = (targetGeomAltDeg) => {
+    const hRad = targetGeomAltDeg * Math.PI / 180;
+    const cosH = (Math.sin(hRad) - Math.sin(lRad) * Math.sin(dRad)) / (Math.cos(lRad) * Math.cos(dRad));
+    if (cosH >= 1) return 0;      // Noche polar
+    if (cosH <= -1) return 43200; // Sol de medianoche
+    return (Math.acos(cosH) * 180 / Math.PI) / 15 * 3600;
+  };
+
+  // Corrección de refracción en el horizonte (-0.833° estándar ajustado por presión local)
+  const P = (typeof AstroPhysicsPhase2 !== "undefined") ? AstroPhysicsPhase2.getPresionEfectiva(altMetros) : 1013.25;
+  const horizonGeomDeg = -0.2666 - 0.5667 * (P / 1013.25);
+
+  const halfDayHorizon = getHalfDaySec(horizonGeomDeg);
+  const halfDayAstro   = getHalfDaySec(-18.0); // Crepúsculo astronómico (-18°)
+
+  const noonSec     = 43200; // 12:00:00 solar verdadero
+  const midnightSec = 0;     // 00:00:00 solar verdadero
+  const sunriseSec  = ((noonSec - halfDayHorizon) % 86400 + 86400) % 86400;
+  const sunsetSec   = ((noonSec + halfDayHorizon) % 86400 + 86400) % 86400;
+  const astroDuskSec = ((noonSec + halfDayAstro) % 86400 + 86400) % 86400;
+
+  const remSec = (target) => ((target - localSolarSec) % 86400 + 86400) % 86400;
+
+  return [
+    { id: "rise", icon: "🌅", es: "Amanecer",        en: "Sunrise",       rem: remSec(sunriseSec) },
+    { id: "noon", icon: "☀️", es: "Mediodía Solar",  en: "Solar Noon",    rem: remSec(noonSec) },
+    { id: "set",  icon: "🌇", es: "Atardecer",       en: "Sunset",        rem: remSec(sunsetSec) },
+    { id: "dusk", icon: "🌃", es: "Noche Profunda",  en: "Astro Night",   rem: remSec(astroDuskSec) },
+    { id: "mid",  icon: "🌑", es: "Medianoche Solar",en: "Solar Midnight",rem: remSec(midnightSec) }
+  ];
+}
+
 
 function getSolarPhaseEmoji(solarSec,latDeg){
   const alt=getSolarAltitudeDeg(solarSec,latDeg);
@@ -1858,7 +2234,8 @@ function renderRadicalCoord(uES,tuhES){
   userLon=Math.max(-180,Math.min(180,userLon));
   activeLon=userLon;
 
-  const match=WORLD_CITIES.find(c=>Math.abs(c[2]-userLon)<0.05);
+    const match=selectedCityCode ? WORLD_CITIES.find(c=>c[0]===selectedCityCode) : null;
+
   if(match){
     selectedCityLabel=`${match[0]} • ${match[1]}`;
     activeLat=match[3];
@@ -1924,7 +2301,41 @@ function renderRadicalCoord(uES,tuhES){
   const homeTag = selectedCityCode ? "" : "🏠 ";
   if (nameEl) nameEl.textContent = `${cData.dot} ${homeTag}${selectedCityLabel} (${lonFmt}, ${latFmt})`;
   if (clkEl) clkEl.textContent = `🕒 ${localSolarStr}`;
+
+
+
   if (statEl) statEl.innerHTML = `<span style="color:${cData.col};font-weight:800">${cData.dStr}</span><span style="color:#cbd5e1">${cData.emoji} (${cData.alt})</span>`;
+
+
+
+  const cdBox = document.getElementById("solarCountdowns");
+  if (cdBox) {
+    const altM = (typeof GeoPrecision !== "undefined" && GeoPrecision.getEstado().altitud) || 0;
+    // Evita colapso en polos extremos (±66.5° a ±90°) y usa latitud ecuatorial (0°) si se inspecciona el TUH global sin ubicación
+    const tieneUbicacionReal = Boolean(selectedCityCode) || (typeof GeoPrecision !== "undefined" && GeoPrecision.getEstado().lat !== null);
+    const latSegura = tieneUbicacionReal ? Math.max(-65, Math.min(65, activeLat)) : 0;
+    const solarRefSec = tieneUbicacionReal ? localSolarSec : tuhES;
+    const items = getSolarEventCountdowns(solarRefSec, latSegura, altM);
+
+
+
+
+
+
+
+
+
+    const minRem = Math.min(...items.map(x => x.rem));
+    cdBox.innerHTML = items.map(it => {
+      const h = pad(it.rem / 3600);
+      const m = pad((it.rem % 3600) / 60);
+      const s = pad(it.rem % 60);
+      const isNext = it.rem === minRem;
+      const lbl = isEs ? it.es : it.en;
+      return `<div class="sc-row${isNext ? " next" : ""}"><span class="sc-lbl">${it.icon} ${lbl}</span><span class="sc-val">${isEs ? "en " : "in "}${h}:${m}:${s}</span></div>`;
+    }).join("");
+  }
+
 
   const resEl = document.getElementById("radCustomRes");
   if (resEl) resEl.innerHTML = `<span style="color:${cData.col}">${cData.dStr}</span>`;
@@ -1952,24 +2363,79 @@ function renderRadicalCoord(uES,tuhES){
 const ZODIAC_ES=["Aries","Tauro","Géminis","Cáncer","Leo","Virgo","Libra","Escorpio","Sagitario","Capricornio","Acuario","Piscis"];
 const ZODIAC_EN=["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
 
-function updateVenus(ms){
-  const d=(ms-946728000000)/86400000;
-  const Mv=((50.4161+1.60213034*d)%360)*Math.PI/180;
-  const Lv=((181.9798+1.60213034*d)*Math.PI/180)+0.0136*Math.sin(Mv);
-  const rv=0.72333*(1-0.00677*Math.cos(Mv));
 
-  const vDot=document.getElementById("venusDot");
-  if(vDot){
-    vDot.setAttribute("cx",(43+24*Math.cos(Lv)).toFixed(2));
-    vDot.setAttribute("cy",(26+14*Math.sin(Lv)).toFixed(2));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function updateVenus(ms) {
+  const tCen = (ms - 946728000000) / (36525 * 86400000);
+  // Longitud media y elementos seculares de Venus (VSOP87 / Meeus)
+  const L = ((181.979801 + 58517.8156760 * tCen + 0.00000165 * tCen * tCen) % 360) * Math.PI / 180;
+  const piV = ((131.563703 + 0.0048746 * tCen - 0.0013846 * tCen * tCen) % 360) * Math.PI / 180;
+  const eV = 0.00677192 - 0.000047765 * tCen + 0.0000000981 * tCen * tCen;
+  const Mv = L - piV;
+
+  // Ecuación del centro completa + perturbaciones gravitacionales de Tierra (E) y Júpiter (J)
+  const E_lon = ((100.466457 + 35999.3728565 * tCen) % 360) * Math.PI / 180;
+  const J_lon = ((34.351519 + 3034.9056606 * tCen) % 360) * Math.PI / 180;
+  const pert = (
+    0.00313 * Math.cos(2 * E_lon - 2 * L - 2.588) +
+    0.00198 * Math.cos(3 * E_lon - 3 * L + 0.449) +
+    0.00136 * Math.cos(E_lon - L - 2.078) +
+    0.00096 * Math.cos(3 * E_lon - 2 * L - 2.194) +
+    0.00082 * Math.cos(J_lon - L - 1.542)
+  ) * Math.PI / 180;
+
+  const eqCenter = (2 * eV - 0.25 * eV * eV * eV) * Math.sin(Mv) + 1.25 * eV * eV * Math.sin(2 * Mv) + (13 / 12) * eV * eV * eV * Math.sin(3 * Mv);
+  const trueLonV = L + eqCenter + pert;
+  const rv = (0.72333199 * (1 - eV * eV)) / (1 + eV * Math.cos(Mv + eqCenter));
+
+  const vDot = document.getElementById("venusDot");
+  if (vDot) {
+    vDot.setAttribute("cx", (45.4 + 25.3 * Math.cos(trueLonV)).toFixed(2));
+    vDot.setAttribute("cy", (26 + 14.5 * Math.sin(trueLonV)).toFixed(2));
   }
 
-  const Le=((100.464+0.9856091*d)*Math.PI/180)+0.0334*Math.sin(((357.529+0.98560028*d)%360)*Math.PI/180);
-  const dx=rv*Math.cos(Lv)-Math.cos(Le);
-  const dy=rv*Math.sin(Lv)-Math.sin(Le);
-  const geoLon=((Math.atan2(dy,dx)*180/Math.PI)%360+360)%360;
-  return (isEs?ZODIAC_ES:ZODIAC_EN)[Math.floor(geoLon/30)];
+  // Posición real de la Tierra para constelación geocéntrica exacta
+  const Me = ((357.529109 + 35999.0502909 * tCen) % 360) * Math.PI / 180;
+  const Le = E_lon + 0.033416 * Math.sin(Me) + 0.000349 * Math.sin(2 * Me);
+  const re = 1.000001018 * (1 - 0.0167086 * Math.cos(Me));
+
+  const dx = rv * Math.cos(trueLonV) - re * Math.cos(Le);
+  const dy = rv * Math.sin(trueLonV) - re * Math.sin(Le);
+  const geoLon = ((Math.atan2(dy, dx) * 180 / Math.PI) % 360 + 360) % 360;
+  return (isEs ? ZODIAC_ES : ZODIAC_EN)[Math.floor(geoLon / 30)];
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 let _zeroCache = { key: "", text: "", isNow: false };
@@ -2023,6 +2489,265 @@ function getNextZeroCrossing(targetLon, baseMs) {
 
 
 
+function getCivilContinuousDrift(ms) {
+  const evalWave = (tMs) => {
+    const tel = getTrueSolarTelemetry(tMs);
+    // Escala la Ecuación del Tiempo real (~±980s) a una marea continua acotada de ±92s (siempre < 2 min)
+    // y conserva la oscilación rápida de la Luna y el bamboleo de Chandler
+    const dDays = (tMs - 946728000000) / 86400000;
+    const moonPulse = 0.085 * Math.sin((2 * Math.PI * dDays) / 29.53058867);
+    const drift = (tel.eotSec / 10.65) + moonPulse;
+    return drift;
+  };
+  const cur = evalWave(ms);
+  const prev = evalWave(ms - 500);
+  const next = evalWave(ms + 500);
+  // Derivada instantánea: garantiza continuidad absoluta sin saltos a medianoche
+  const secDur = 1 - (next - prev);
+  return { driftSec: cur, secDur };
+}
+
+
+
+
+// === FASE 2: BARÓMETRO LOCAL, REFRACCIÓN ATMOSFÉRICA Y RELATIVIDAD GENERAL (TT -> TDB) ===
+const AstroPhysicsPhase2 = (() => {
+  let presionHpa = 1013.25; // Presión estándar a nivel del mar (hPa)
+  let tempCelsius = 20.0;   // Temperatura ambiente estándar (°C)
+  let barometroActivo = false;
+
+  // Intenta leer el barómetro físico del teléfono Android (Generic Sensor API)
+  function iniciarBarometro() {
+    try {
+      if ("Barometer" in window) {
+        const sensor = new window.Barometer({ frequency: 1 });
+        sensor.addEventListener("reading", () => {
+          if (sensor.pressure && sensor.pressure > 300 && sensor.pressure < 1100) {
+            presionHpa = sensor.pressure;
+            barometroActivo = true;
+          }
+        });
+        sensor.start();
+      }
+    } catch (_) {
+      // Si el navegador/dispositivo no expone el barómetro, usa ajuste barométrico por altitud
+    }
+  }
+  iniciarBarometro();
+
+  // Ajusta presión barométrica por altitud si no hay sensor físico (fórmula barométrica internacional)
+  function getPresionEfectiva(altitudMetros = 0) {
+    if (barometroActivo) return presionHpa;
+    const alt = Math.max(-500, Math.min(9000, altitudMetros || 0));
+    return 1013.25 * Math.pow(1 - (0.0065 * alt) / 288.15, 5.25588);
+  }
+
+  // Relatividad General: Dilatación temporal bariocéntrica (TDB - TT en segundos)
+  // Fórmula de Fairhead & Bretagnon (1990) por el pozo gravitacional del Sol y excentricidad terrestre
+  function getRelativisticTdbMinusTt(tCen) {
+    const g = (357.5277233 + 35999.05034 * tCen) * Math.PI / 180;
+    return 0.00165667 * Math.sin(g) + 0.000022 * Math.sin(2 * g);
+  }
+
+  // Refracción atmosférica real en grados (Fórmula de Bennett 1982 + corrección P/T de Meeus)
+  function getRefractionDeg(trueAltDeg, altitudMetros = 0) {
+    if (trueAltDeg < -2.0) return 0; // Muy por debajo del horizonte
+    const h = Math.max(-1.0, trueAltDeg);
+    const argRad = (h + 7.31 / (h + 4.4)) * Math.PI / 180;
+    const rArcMin = 1.0 / Math.tan(argRad);
+    const P = getPresionEfectiva(altitudMetros);
+    const T = tempCelsius;
+    const factorPT = (P / 1010.0) * (283.15 / (273.15 + T));
+    return (rArcMin * factorPT) / 60.0;
+  }
+
+  return {
+    getRelativisticTdbMinusTt,
+    getRefractionDeg,
+    getPresionEfectiva,
+    isBaroLive: () => barometroActivo
+  };
+})();
+
+
+// === FASE 3: GEODESIA EXTREMA - MAREAS TERRESTRES (SOLID EARTH TIDES • IERS LOVE/SHIDA) ===
+const SolidEarthTides = (() => {
+  const GM_EARTH = 3.986004418e14;
+  const GM_MOON  = 4.902800066e12;
+  const GM_SUN   = 1.327124400e20;
+  const R_EARTH  = 6378136.6;
+  const H2 = 0.6078;
+  const L2 = 0.0847;
+
+  function getBodyITRS(ms) {
+    const dDays = (ms - 946728000000) / 86400000;
+    const tCen = dDays / 36525;
+    const gmstDeg = (280.46061837 + 360.98564736629 * dDays) % 360;
+    const gmst = gmstDeg * Math.PI / 180;
+    const eps = (23.439291 - 0.0130042 * tCen) * Math.PI / 180;
+
+    const Ms = ((357.52911 + 35999.05029 * tCen) % 360) * Math.PI / 180;
+    const Ls = ((280.46646 + 36000.76983 * tCen) % 360) * Math.PI / 180 + (1.914602 * Math.sin(Ms) + 0.019993 * Math.sin(2 * Ms)) * Math.PI / 180;
+    const rSun = (1.00014 - 0.01671 * Math.cos(Ms) - 0.00014 * Math.cos(2 * Ms)) * 1.495978707e11;
+
+    const sunEci = [
+      Math.cos(Ls),
+      Math.sin(Ls) * Math.cos(eps),
+      Math.sin(Ls) * Math.sin(eps)
+    ];
+
+    const Lm = ((218.3165 + 481267.8813 * tCen) % 360) * Math.PI / 180;
+    const Mm = ((134.9634 + 477198.8676 * tCen) % 360) * Math.PI / 180;
+    const F  = ((93.2720  + 483202.0175 * tCen) % 360) * Math.PI / 180;
+    const D  = ((297.8502 + 445267.1115 * tCen) % 360) * Math.PI / 180;
+
+    const lonM = Lm + (6.2886 * Math.sin(Mm) + 1.2740 * Math.sin(2 * D - Mm) + 0.6583 * Math.sin(2 * D)) * Math.PI / 180;
+    const latM = (5.1282 * Math.sin(F)) * Math.PI / 180;
+    const rMoon = (385000.56 - 20905.35 * Math.cos(Mm) - 3699.11 * Math.cos(2 * D - Mm) - 2955.97 * Math.cos(2 * D)) * 1000;
+
+    const xEcl = Math.cos(latM) * Math.cos(lonM);
+    const yEcl = Math.cos(latM) * Math.sin(lonM);
+    const zEcl = Math.sin(latM);
+
+    const moonEci = [
+      xEcl,
+      yEcl * Math.cos(eps) - zEcl * Math.sin(eps),
+      yEcl * Math.sin(eps) + zEcl * Math.cos(eps)
+    ];
+
+    const rotZ = (v) => [
+      v[0] * Math.cos(gmst) + v[1] * Math.sin(gmst),
+      -v[0] * Math.sin(gmst) + v[1] * Math.cos(gmst),
+      v[2]
+    ];
+
+    return {
+      sunUnit: rotZ(sunEci), rSun,
+      moonUnit: rotZ(moonEci), rMoon
+    };
+  }
+
+  function computeDisplacement(ms, latDeg, lonDeg) {
+    const phi = latDeg * Math.PI / 180;
+    const lam = lonDeg * Math.PI / 180;
+
+    const U = [Math.cos(phi) * Math.cos(lam), Math.cos(phi) * Math.sin(lam), Math.sin(phi)];
+    const E = [-Math.sin(lam), Math.cos(lam), 0];
+    const N = [-Math.sin(phi) * Math.cos(lam), -Math.sin(phi) * Math.sin(lam), Math.cos(phi)];
+
+    const { sunUnit, rSun, moonUnit, rMoon } = getBodyITRS(ms);
+
+    const tideFromBody = (gmBody, rBody, unitB) => {
+      const cosZ = U[0]*unitB[0] + U[1]*unitB[1] + U[2]*unitB[2];
+      const scale = (gmBody / GM_EARTH) * Math.pow(R_EARTH / rBody, 3) * R_EARTH;
+      const dr = scale * H2 * (1.5 * cosZ * cosZ - 0.5);
+      const horizFactor = scale * 3 * L2 * cosZ;
+      const dotE = E[0]*unitB[0] + E[1]*unitB[1] + E[2]*unitB[2];
+      const dotN = N[0]*unitB[0] + N[1]*unitB[1] + N[2]*unitB[2];
+      return {
+        up: dr,
+        east: horizFactor * dotE,
+        north: horizFactor * dotN
+      };
+    };
+
+    const tSun = tideFromBody(GM_SUN, rSun, sunUnit);
+    const tMoon = tideFromBody(GM_MOON, rMoon, moonUnit);
+
+    const upM = tSun.up + tMoon.up;
+    const eastM = tSun.east + tMoon.east;
+    const northM = tSun.north + tMoon.north;
+
+    const metersPerDegLon = (Math.PI / 180) * R_EARTH * Math.max(0.01, Math.cos(phi));
+    const deltaLonDeg = eastM / metersPerDegLon;
+    const deltaSolarSec = (deltaLonDeg / 15) * 3600;
+
+    return {
+      upCm: upM * 100,
+      eastCm: eastM * 100,
+      northCm: northM * 100,
+      deltaSolarSec
+    };
+  }
+
+  return { computeDisplacement };
+})();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2050,7 +2775,11 @@ function getTrueSolarTelemetry(ms) {
     const sMar = (2 * Math.PI * dDays) / 779.936;
     const chandler = 0.00018 * Math.sin((2 * Math.PI * dDays) / 433.0);
     const aberrationSec = -1.366;
-    const blackBox = -0.00203 * Math.sin(sJup) - 0.00195 * Math.sin(sVen) - 0.00015 * Math.sin(sSat) - 0.00015 * Math.sin(sMar) + chandler + aberrationSec;
+    const relativitySec = AstroPhysicsPhase2.getRelativisticTdbMinusTt(tCen);
+
+
+    const blackBox = -0.00203 * Math.sin(sJup) - 0.00195 * Math.sin(sVen) - 0.00015 * Math.sin(sSat) - 0.00015 * Math.sin(sMar) + chandler + aberrationSec + relativitySec;
+
 
     const eotRad = y * Math.sin(2 * L0) - 2 * e * Math.sin(M) + 4 * e * y * Math.sin(M) * Math.cos(2 * L0) - 0.5 * y * y * Math.sin(4 * L0) - 1.25 * e * e * Math.sin(2 * M);
     const eotSec = (eotRad * 180 / Math.PI) * 240 - 0.085 * Math.sin(D) + blackBox;
@@ -2087,7 +2816,7 @@ function update(){
   const rNow=new Date(Date.now()+simMs);
   const badge=document.getElementById("topBadge");
   if(simDays===0){
-    badge.textContent=isEs?"CALENDARIO HELIOCÉNTRICO • v2.0":"HELIOCENTRIC CALENDAR • v2.0";
+    badge.textContent=isEs?"CALENDARIO HELIOCÉNTRICO • v3.0":"HELIOCENTRIC CALENDAR • v3.0";
     badge.classList.remove("sim");
   }else{
     badge.textContent=(isEs?"🧭 SIMULACIÓN (":"🧭 SIMULATION (")+(simDays>0?"+":"")+simDays+"d)";
@@ -2180,11 +2909,12 @@ const elUk=document.getElementById("tuoDisplay");if(elUk)elUk.textContent=ukLbl+
 
 
 
-  const nSec = h * 3600 + mi * 60 + s + ms / 1000, dur = (86400 + uOrb.adj) / 86400;
-  const elasticDriftSec = (uOrb.adj / 86400) * nSec;
-  const eSec = ((nSec - elasticDriftSec) % 86400 + 86400) % 86400, diff = eSec - nSec, absD = Math.abs(diff);
+  const nSec = h * 3600 + mi * 60 + s + ms / 1000;
+  const civWave = getCivilContinuousDrift(rNow.getTime());
+  const eSec = ((nSec + civWave.driftSec) % 86400 + 86400) % 86400;
+  const diff = civWave.driftSec, absD = Math.abs(diff);
 
-
+	
 
 
 
@@ -2324,12 +3054,31 @@ const ev=orb.astroDoy<45?(isEs?"Post-Equinoccio":"Post-Equinox"):orb.astroDoy<90
         <div class="force-item"><span class="force-lbl">🪐 ${isEs ? "Forma Órbita" : "Orbit Shape"}</span><span class="force-val">${fmtS(sOrb, 2)}</span></div>
         <div class="force-item"><span class="force-lbl">☾ ${isEs ? "Luna" : "Moon"}</span><span class="force-val">${fmtS(sMoon, 3)}</span></div>
       </div>
-      <div class="force-sum"><span>${isEs ? "Suma total hoy" : "Total today"}</span><span>${fmtS(sTotal, 2)}${isEs ? "/día" : "/day"}</span></div>`;
-  } else {
 
-    document.getElementById("tickInfo").textContent = dur.toFixed(6) + " s";
-    document.getElementById("dailyAdj").textContent = (orb.adj >= 0 ? "+" : "") + orb.adj.toFixed(2) + " s";
+
+      <div class="force-sum"><span>${isEs ? "Suma total hoy" : "Total today"}</span><span>${fmtS(sTotal, 2)}${isEs ? "/día" : "/day"}</span></div>
+      ${(() => {
+        const tide = SolidEarthTides.computeDisplacement(rNow.getTime(), activeLat, activeLon);
+        const upStr = (tide.upCm >= 0 ? "+" : "") + tide.upCm.toFixed(1) + " cm";
+        const hzStr = (tide.eastCm >= 0 ? "+" : "") + tide.eastCm.toFixed(1) + " cm E";
+        return `<div class="force-item" style="margin-top:5px;border-color:rgba(56,189,248,.35)"><span class="force-lbl">🌍 ${isEs ? "Marea Terrestre (Corteza)" : "Solid Earth Tide"}</span><span class="force-val" style="color:#38bdf8">${upStr} • ${hzStr}</span></div>`;
+      })()}`;
+
+
+
+  } else {
+    const civArrow = civWave.secDur >= 1 ? "▲" : "▼";
+    const civDayRate = (civWave.secDur - 1) * 86400;
+    document.getElementById("tickInfo").textContent = civWave.secDur.toFixed(7) + " s " + civArrow;
+    document.getElementById("dailyAdj").textContent = (civDayRate >= 0 ? "+" : "") + civDayRate.toFixed(2) + " s";
   }
+
+
+
+
+
+
+
 
 }
 
@@ -2337,7 +3086,8 @@ const ev=orb.astroDoy<45?(isEs?"Post-Equinoccio":"Post-Equinox"):orb.astroDoy<90
 
 
 
-if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+
 
 
 
