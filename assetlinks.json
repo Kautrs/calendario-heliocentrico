@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.kautrs.twa",
+        "sha256_cert_fingerprints": ["55:56:0B:07:07:D5:E4:8C:F8:5C:F2:34:F6:D2:A2:6C:D1:9B:EF:8D:1E:8E:B5:E6:FF:11:8F:6D:78:07:EF:13"]
+      }
+    }]
