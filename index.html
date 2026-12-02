@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090d16">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
 <meta property="og:title" content="Calendario Heliocéntrico • Síntesis Cronométrica 365">
-
 <meta property="og:description" content="365 días simétricos, décadas de 10 días (3d trabajo + ½ pausa ámbar + 3d trabajo + 3d descanso) y segundos elásticos continuos.">
 <title>Calendario Heliocéntrico • v2.0</title>
 <style>
@@ -2025,23 +2023,6 @@ function getNextZeroCrossing(targetLon, baseMs) {
 
 
 
-function getCivilContinuousDrift(ms) {
-  const evalWave = (tMs) => {
-    const tel = getTrueSolarTelemetry(tMs);
-    // Escala la Ecuación del Tiempo real (~±980s) a una marea continua acotada de ±92s (siempre < 2 min)
-    // y conserva la oscilación rápida de la Luna y el bamboleo de Chandler
-    const dDays = (tMs - 946728000000) / 86400000;
-    const moonPulse = 0.085 * Math.sin((2 * Math.PI * dDays) / 29.53058867);
-    const drift = (tel.eotSec / 10.65) + moonPulse;
-    return drift;
-  };
-  const cur = evalWave(ms);
-  const prev = evalWave(ms - 500);
-  const next = evalWave(ms + 500);
-  // Derivada instantánea: garantiza continuidad absoluta sin saltos a medianoche
-  const secDur = 1 - (next - prev);
-  return { driftSec: cur, secDur };
-}
 
 
 
@@ -2199,12 +2180,11 @@ const elUk=document.getElementById("tuoDisplay");if(elUk)elUk.textContent=ukLbl+
 
 
 
-  const nSec = h * 3600 + mi * 60 + s + ms / 1000;
-  const civWave = getCivilContinuousDrift(rNow.getTime());
-  const eSec = ((nSec + civWave.driftSec) % 86400 + 86400) % 86400;
-  const diff = civWave.driftSec, absD = Math.abs(diff);
+  const nSec = h * 3600 + mi * 60 + s + ms / 1000, dur = (86400 + uOrb.adj) / 86400;
+  const elasticDriftSec = (uOrb.adj / 86400) * nSec;
+  const eSec = ((nSec - elasticDriftSec) % 86400 + 86400) % 86400, diff = eSec - nSec, absD = Math.abs(diff);
 
-	
+
 
 
 
@@ -2345,21 +2325,11 @@ const ev=orb.astroDoy<45?(isEs?"Post-Equinoccio":"Post-Equinox"):orb.astroDoy<90
         <div class="force-item"><span class="force-lbl">☾ ${isEs ? "Luna" : "Moon"}</span><span class="force-val">${fmtS(sMoon, 3)}</span></div>
       </div>
       <div class="force-sum"><span>${isEs ? "Suma total hoy" : "Total today"}</span><span>${fmtS(sTotal, 2)}${isEs ? "/día" : "/day"}</span></div>`;
-
-
   } else {
-    const civArrow = civWave.secDur >= 1 ? "▲" : "▼";
-    const civDayRate = (civWave.secDur - 1) * 86400;
-    document.getElementById("tickInfo").textContent = civWave.secDur.toFixed(7) + " s " + civArrow;
-    document.getElementById("dailyAdj").textContent = (civDayRate >= 0 ? "+" : "") + civDayRate.toFixed(2) + " s";
+
+    document.getElementById("tickInfo").textContent = dur.toFixed(6) + " s";
+    document.getElementById("dailyAdj").textContent = (orb.adj >= 0 ? "+" : "") + orb.adj.toFixed(2) + " s";
   }
-
-
-
-
-
-
-
 
 }
 
@@ -2367,8 +2337,7 @@ const ev=orb.astroDoy<45?(isEs?"Post-Equinoccio":"Post-Equinox"):orb.astroDoy<90
 
 
 
-if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
-
+if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));
 
 
 
