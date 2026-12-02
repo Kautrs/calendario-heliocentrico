@@ -1,18 +1,25 @@
 {
-  "name": "Calendario Orbital 365",
-  "short_name": "Orbital 365",
-  "description": "Reloj elástico continuo y calendario simétrico de 365 días sin bisiestos.",
+  "name": "Calendario Heliocéntrico",
+  "short_name": "Heliocéntrico",
+  "description": "Calendario simétrico de 365 días, semanas de 10 días y Tiempo Universal Heliocéntrico (TUH) en vivo.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#090d16",
   "theme_color": "#090d16",
-  "orientation": "portrait",
   "icons": [
     {
-      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iIzA5MGQxNiIvPjxlbGxpcHNlIGN4PSIyNTYiIGN5PSIyNTYiIHJ4PSIxOTAiIHJ5PSIxMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzM4YmRmOCIgc3Ryb2tlLXdpZHRoPSIyNCIvPjxjaXJjbGUgY3g9IjMzNSIgY3k9IjI1NiIgcj0iMzYiIGZpbGw9IiNmYmJmMjQiLz48Y2lyY2xlIGN4PSI0NDYiIGN5PSIyNTYiIHI9IjI0IiBmaWxsPSIjMzhiZGY4Ii8+PC9zdmc+",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
