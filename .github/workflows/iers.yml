@@ -1,0 +1,36 @@
+name: Sync IERS DUT1
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+jobs:
+  update-dut1:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch IERS Bulletin A
+        run: |
+          python3 -c "
+          import urllib.request, json, datetime
+          url = 'https://iers.org'
+          lines = urllib.request.urlopen(url, timeout=15).read().decode().splitlines()
+          dut1 = -0.042
+          for row in reversed(lines):
+            parts = row.split(';')
+            if len(parts) > 10 and parts[10].strip():
+              try:
+                dut1 = float(parts[10].strip())
+                break
+              except: pass
+          with open('dut1.json', 'w') as f:
+            json.dump({'dut1': round(dut1, 5), 'updated': datetime.date.today().isoformat()}, f)
+          "
+      - name: Commit dut1.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@://github.com"
+          git add dut1.json
+          git diff --staged --quiet || git commit -m "chore: sync IERS DUT1"
+          git push
