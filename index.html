@@ -327,6 +327,53 @@ body.mode-helio .mode-switch-btn {
     order: 99;
   }
 }
+
+
+body.radical-mode #telemetryGrid .box:last-child {
+  grid-column: span 2;
+}
+.force-cols {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+}
+.force-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 8px;
+  padding: 5px 10px;
+}
+.force-lbl {
+  font-size: 0.74rem;
+  color: #cbd5e1;
+  font-weight: 500;
+}
+.force-val {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+.force-sum {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  padding: 6px 10px 2px;
+  border-top: 1px solid #374151;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fde68a;
+  font-variant-numeric: tabular-nums;
+}
+
+
+
+
 </style>
 
 
@@ -614,6 +661,34 @@ const _eqCache={};
 
 
 
+let liveDut1 = parseFloat(localStorage.getItem("helio_iers_dut1"));
+
+function getDeltaT(gYr) {
+  const t = (gYr - 2000) / 100;
+  if (gYr >= 2005 && gYr <= 2050) {
+    return 62.92 + 0.32217 * (gYr - 2000) + 0.005589 * Math.pow(gYr - 2000, 2);
+  } else if (gYr > 2050 && gYr <= 2150) {
+    return -20 + 32 * t * t - 0.5628 * (2150 - gYr);
+  } else if (gYr >= 1900 && gYr < 2005) {
+    const t9 = gYr - 1900;
+    return -2.79 + 1.494119 * t9 - 0.0598939 * t9 * t9 + 0.0061966 * t9 * t9 * t9 - 0.000197 * t9 * t9 * t9 * t9;
+  }
+  return -20 + 32 * t * t;
+}
+
+async function syncIERS() {
+  try {
+    const res = await fetch("./dut1.json?t=" + Math.floor(Date.now() / 86400000));
+    if (!res.ok) return;
+    const data = await res.json();
+    if (typeof data.dut1 === "number" && Math.abs(data.dut1) < 1.5) {
+      liveDut1 = data.dut1;
+      localStorage.setItem("helio_iers_dut1", String(liveDut1));
+    }
+  } catch (_) {}
+}
+syncIERS();
+
 
 
 
@@ -663,8 +738,11 @@ function getAutumnEquinoxMeridian(gYr){
   const eotMin=4*dEot;
 
   const tCen=(gYr-2000)/100;
-  const deltaT=63.86+33.45*tCen+32*tCen*tCen;
+
+  const deltaT = getDeltaT(gYr);
   const jdUt=jde-deltaT/86400;
+
+
   const utFrac=((jdUt+0.5)%1+1)%1;
   let lonDeg=(0.5-utFrac)*360-(eotMin/60)*15;
   lonDeg=((lonDeg+540)%360)-180;
@@ -910,6 +988,18 @@ function syncIcsDay(){
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
 function downloadPortableCapsule() {
   const nowNow = new Date();
   const hYrNow = Math.floor(Math.floor((nowNow.getTime() - EPOCH) / 86400000) / 365) + 1;
@@ -944,17 +1034,37 @@ body{font-family:system-ui,sans-serif;background:#090d16;color:#f8fafc;display:f
 <script>
 const EPOCH=Date.UTC(1793,10,17),IS_ES=${isEs ? "true" : "false"},O1=${o1Exact},O2=${o2Exact};
 function pad(n){return String(Math.floor(n)).padStart(2,"0")}
+function getTrueSolarSec(ms){
+  const tCen=(ms-946728000000)/(36525*86400000),dDays=(ms-946728000000)/86400000;
+  const e=0.016708634-0.000042037*tCen-0.0000001267*tCen*tCen;
+  const om=(125.04452-1934.136261*tCen)*Math.PI/180;
+  const dPsi=(-17.20*Math.sin(om)-1.32*Math.sin(2*(280.4665+36000.7698*tCen)*Math.PI/180))/3600;
+  const dEps=(9.20*Math.cos(om)+0.57*Math.cos(2*(280.4665+36000.7698*tCen)*Math.PI/180))/3600;
+  const epsRad=(23.43929111-(46.8150*tCen+0.00059*tCen*tCen)/3600+dEps)*Math.PI/180;
+  const M=((357.5291092+35999.0502909*tCen-0.0001536*tCen*tCen)%360)*Math.PI/180;
+  const L0=((280.4664567+36000.76982779*tCen+dPsi)%360)*Math.PI/180;
+  const y=Math.pow(Math.tan(epsRad/2),2);
+  const D=((297.8501921+445267.1114034*tCen)%360)*Math.PI/180;
+  const bb=-0.00203*Math.sin((2*Math.PI*dDays)/398.884)-0.00195*Math.sin((2*Math.PI*dDays)/583.921)-0.00015*Math.sin((2*Math.PI*dDays)/378.092)-0.00015*Math.sin((2*Math.PI*dDays)/779.936)+0.00018*Math.sin((2*Math.PI*dDays)/433.0)-1.366;
+  const eotRad=y*Math.sin(2*L0)-2*e*Math.sin(M)+4*e*y*Math.sin(M)*Math.cos(2*L0)-0.5*y*y*Math.sin(4*L0)-1.25*e*e*Math.sin(2*M);
+  return(eotRad*180/Math.PI)*240-0.085*Math.sin(D)+bb;
+}
 function run(){
   const now=new Date(),raw=(now.getTime()-EPOCH)/86400000;
-  const yr=Math.floor(Math.floor(raw)/365)+1,rem=((Math.floor(raw)%365)+365)%365;
-  const doy=rem+1,mi=Math.floor(rem/30)+1,dom=(rem%30)+1,yFrac=(((raw%365)+365)%365)/365;
-  const adj=57.329315+87.670685*Math.cos(2*Math.PI*(doy-105)/365);
-  const uSec=now.getUTCHours()*3600+now.getUTCMinutes()*60+now.getUTCSeconds()+now.getUTCMilliseconds()/1000;
-  const uES=uSec/((86400+adj)/86400);
+  const yFrac=(((raw%365)+365)%365)/365;
+  const gYr=now.getUTCFullYear()+((((Math.floor(raw)%365)+365)%365+1)/365);
+  const tCen=(gYr-2000)/100;
+  const dut1=gYr>2035?((63.86+33.45*tCen+32*tCen*tCen)-79.48):0;
+  const eot=getTrueSolarSec(now.getTime());
+  const rawUt1=now.getUTCHours()*3600+now.getUTCMinutes()*60+now.getUTCSeconds()+now.getUTCMilliseconds()/1000-dut1;
+  const uES=((rawUt1+eot)%86400+86400)%86400;
   let df=O2-O1;
   if(df>43200)df-=86400;if(df<-43200)df+=86400;
   const off=O1+df*yFrac;
   const tuh=((uES+off)%86400+86400)%86400;
+  const pRaw=(now.getTime()+(off+eot-dut1)*1000-EPOCH)/86400000;
+  const yr=Math.floor(Math.floor(pRaw)/365)+1,rem=((Math.floor(pRaw)%365)+365)%365;
+  const doy=rem+1,mi=Math.floor(rem/30)+1,dom=(rem%30)+1;
   const lon=((off/3600)*15+540)%360-180;
   const lonStr=Math.abs(lon).toFixed(1)+"°"+(lon>=0?"E":"W");
   const pct=(((doy-1+tuh/86400)/365)*100).toFixed(1);
@@ -975,6 +1085,12 @@ setInterval(run,50);run();
   a.click();
   document.body.removeChild(a);
 }
+
+
+
+
+
+
 
 
 
@@ -1157,41 +1273,87 @@ function updateMoon(ms,mi){
 
 
 
-function showDayNote(doy,mName,dom){
-  const isCiv=(calendarMode==="civil365");
-  const yr=(viewYear>0)?viewYear:curOrbYear;
-  const baseEpoch=isCiv?EPOCH_CIVIL365:EPOCH;
-  const baseYear=isCiv?2026:1;
-  const gDt=new Date(baseEpoch+((yr-baseYear)*365+(doy-1))*86400000);
-  const gStr=pad(gDt.getUTCDate())+"/"+pad(gDt.getUTCMonth()+1)+"/"+gDt.getUTCFullYear();
-  const isPentad=doy>360;
-
-  const mod=(dom-1)%10;
-  const {isRest,isHalf}=getWorkFlags(isPentad?12:0,mod);
 
 
+function getAstroMilestones(yr) {
+  const isCiv = (calendarMode === "civil365");
+  const hYr = isCiv ? (yr - 1792) : yr;
+  const tCen = (hYr - 207) / 100;
+  const shift = Math.round(1.743 * tCen);
+  const wrap = d => (((d - 1 + shift) % 365) + 365) % 365 + 1;
 
+  const eqAutumn = isCiv ? 266 : 1;
+  const solWinter = isCiv ? 356 : 91;
+  const eqSpring = isCiv ? 80 : 182;
+  const solSummer = isCiv ? 172 : 274;
+  const perihelion = wrap(isCiv ? 3 : 105);
+  const aphelion = wrap(isCiv ? 186 : 288);
 
-  let status=isRest?(isEs?"🔴 Un día normal de descanso.":"🔴 A normal rest day."):isHalf?(isEs?"🟠 Un día de medio-descanso (pausa de mitad de década).":"🟠 A half-rest day (mid-decade pause)."):(isEs?"🟢 Un día normal de trabajo.":"🟢 A normal work day.");
-
-  if(doy===(isCiv?266:1))status+=(isEs?" • 🟡 Equinoccio de Otoño.":" • 🟡 Autumn Equinox.");
-  if(doy===(isCiv?356:91))status+=(isEs?" • 🟡 Solsticio de Invierno.":" • 🟡 Winter Solstice.");
-  if(doy===(isCiv?3:105))status+=(isEs?" • 🟡 Perihelio (+145s/día).":" • 🟡 Perihelion (+145s/day).");
-  if(doy===(isCiv?80:182))status+=(isEs?" • 🟡 Equinoccio de Primavera.":" • 🟡 Spring Equinox.");
-  if(doy===(isCiv?172:274))status+=(isEs?" • 🟡 Solsticio de Verano.":" • 🟡 Summer Solstice.");
-  if(doy===(isCiv?186:288))status+=(isEs?" • 🟡 Afelio (-30.34s/día).":" • 🟡 Aphelion (-30.34s/day).");
-
-  if(doy===365)status+=(isEs?" • 🟡 Salto +1.00s cada 62 años (omitido cada 4,340; restablecido cada 125,860).":" • 🟡 +1.00s every 62 yrs (omitted every 4,340; restored every 125,860).");
-  let prefix="";
-  if(yr===curOrbYear&&doy===curOrbDoy)prefix=isEs?"🔵 HOY • ":"🔵 TODAY • ";
-  else if(yr===searchYear&&doy===searchDoy)prefix=isEs?"🟣 BUSCADA • ":"🟣 SEARCHED • ";
-  document.getElementById("almNote").textContent=prefix+mName+" "+dom+" ("+gStr+"): "+status;
+  return { eqAutumn, solWinter, eqSpring, solSummer, perihelion, aphelion };
 }
+
+
+
+
+
+function getYearAstroDays(yr, isCiv) {
+  const hYr = isCiv ? (yr - 1792) : yr;
+  const tCen = (hYr - 207) / 100;
+  const shift = Math.round(1.743 * tCen);
+  const wrap = d => (((d - 1 + shift) % 365) + 365) % 365 + 1;
+
+  return {
+    eqO: isCiv ? 266 : 1,
+    solI: isCiv ? 356 : 91,
+    eqP: isCiv ? 80 : 182,
+    solV: isCiv ? 172 : 274,
+    peri: wrap(isCiv ? 3 : 105),
+    afel: wrap(isCiv ? 186 : 288)
+  };
+}
+
+function showDayNote(doy, mName, dom) {
+  const isCiv = (calendarMode === "civil365");
+  const yr = (viewYear > 0) ? viewYear : curOrbYear;
+  const baseEpoch = isCiv ? EPOCH_CIVIL365 : EPOCH;
+  const baseYear = isCiv ? 2026 : 1;
+  const gDt = new Date(baseEpoch + ((yr - baseYear) * 365 + (doy - 1)) * 86400000);
+  const gStr = pad(gDt.getUTCDate()) + "/" + pad(gDt.getUTCMonth() + 1) + "/" + gDt.getUTCFullYear();
+  const isPentad = doy > 360;
+
+  const mod = (dom - 1) % 10;
+  const { isRest, isHalf } = getWorkFlags(isPentad ? 12 : 0, mod);
+
+  let status = isRest ? (isEs ? "🔴 Un día normal de descanso." : "🔴 A normal rest day.") : isHalf ? (isEs ? "🟠 Un día de medio-descanso (pausa de mitad de década)." : "🟠 A half-rest day (mid-decade pause).") : (isEs ? "🟢 Un día normal de trabajo." : "🟢 A normal work day.");
+
+  const ad = getYearAstroDays(yr, isCiv);
+  if (doy === ad.eqO) status += (isEs ? " • 🟡 Equinoccio de Otoño." : " • 🟡 Autumn Equinox.");
+  if (doy === ad.solI) status += (isEs ? " • 🟡 Solsticio de Invierno." : " • 🟡 Winter Solstice.");
+  if (doy === ad.peri) status += (isEs ? " • 🟡 Perihelio (Máxima velocidad orbital)." : " • 🟡 Perihelion (Peak orbital speed).");
+  if (doy === ad.eqP) status += (isEs ? " • 🟡 Equinoccio de Primavera." : " • 🟡 Spring Equinox.");
+  if (doy === ad.solV) status += (isEs ? " • 🟡 Solsticio de Verano." : " • 🟡 Summer Solstice.");
+  if (doy === ad.afel) status += (isEs ? " • 🟡 Afelio (Órbita más lenta)." : " • 🟡 Aphelion (Slowest orbital speed).");
+
+  if (doy === 365) status += (isEs ? " • 🟡 Salto +1.00s cada 62 años (omitido cada 4,340; restablecido cada 125,860)." : " • 🟡 +1.00s every 62 yrs (omitted every 4,340; restored every 125,860).");
+  let prefix = "";
+  if (yr === curOrbYear && doy === curOrbDoy) prefix = isEs ? "🔵 HOY • " : "🔵 TODAY • ";
+  else if (yr === searchYear && doy === searchDoy) prefix = isEs ? "🟣 BUSCADA • " : "🟣 SEARCHED • ";
+  document.getElementById("almNote").textContent = prefix + mName + " " + dom + " (" + gStr + "): " + status;
+}
+
+
+
+
 
 function buildAlmanac(yr){
   const key=yr+"-"+curOrbYear+"-"+curOrbDoy+"-"+searchYear+"-"+searchDoy+"-"+(isEs?"es":"en");
   if(key===lastBuiltKey)return;
   lastBuiltKey=key;
+  const ad = getYearAstroDays(yr, calendarMode === "civil365");
+  const astroSet = "," + [ad.eqO, ad.solI, ad.peri, ad.eqP, ad.solV, ad.afel].join(",") + ",";
+
+
+
   const isLeap=(yr%62===0&&yr%4340!==0)||yr%125860===0;
   let nextL=(Math.floor(yr/62)+1)*62;
   if(nextL%4340===0&&nextL%125860!==0)nextL+=62;
@@ -1212,8 +1374,14 @@ function buildAlmanac(yr){
 
 
       cls+=isRest?" d-rest":isHalf?" d-half":" d-work";
-      if(m===12&&d===5)cls+=" d-leap";
-      else if((calendarMode==="civil365"?",3,80,172,186,266,356,":ASTRO_DAYS).indexOf(","+dc+",")!==-1)cls+=" d-astro";
+
+
+
+
+
+           if(m===12&&d===5)cls+=" d-leap";
+      else if(astroSet.indexOf(","+dc+",")!==-1)cls+=" d-astro";
+
 
       if(yr===curOrbYear&&dc===curOrbDoy)cls+=" d-today";
       if(yr===searchYear&&dc===searchDoy)cls+=" d-search";
@@ -1305,7 +1473,14 @@ const startDoy = (((astroDoy - doy) % 365) + 365) % 365;
 
 
 
-  let adj = 57.329315 + 87.670685 * Math.cos(2 * Math.PI * (astroDoy - 105) / 365);
+  const tCen = (helioYr - 207) / 100;
+  const periDoy = 105 + 1.743 * tCen;
+  let adj = (57.329315 - 0.00145 * tCen) + 87.670685 * Math.cos(2 * Math.PI * (astroDoy - periDoy) / 365);
+
+
+
+
+
   if (((helioYr % 62 === 0 && helioYr % 4340 !== 0) || helioYr % 125860 === 0) && mi === 12 && dom === 5) adj += 1;
   const dec = Math.floor((dom - 1) / 10) + 1, dName = D_DATA.at((dom - 1) % 10);
   const mod = (dom - 1) % 10;
@@ -1625,7 +1800,9 @@ function formatDeltaHMS(diffSeconds){
 }
 
 function getSolarAltitudeDeg(solarSec,latDeg){
-  const decl=-23.44*Math.cos((2*Math.PI/365)*(curOrbDoy+10));
+    const hDoy = (((Math.floor((Date.now() + simDays * 86400000 - EPOCH) / 86400000) % 365) + 365) % 365) + 1;
+  const decl = -23.439 * Math.sin((2 * Math.PI / 365) * (hDoy - 1));
+
   const dRad=decl*Math.PI/180,lRad=latDeg*Math.PI/180;
   const ha=((solarSec/3600)-12)*15*Math.PI/180;
   const sinAlt=Math.sin(lRad)*Math.sin(dRad)+Math.cos(lRad)*Math.cos(dRad)*Math.cos(ha);
@@ -1842,6 +2019,69 @@ function getNextZeroCrossing(targetLon, baseMs) {
 }
 
 
+
+
+
+
+
+
+
+function getTrueSolarTelemetry(ms) {
+  const evalEot = (tMs) => {
+    const tCen = (tMs - 946728000000) / (36525 * 86400000);
+    const dDays = (tMs - 946728000000) / 86400000;
+
+    // 1. Excentricidad secular + Nutación lunar de 18.61 años (Ω)
+    const e = 0.016708634 - 0.000042037 * tCen - 0.0000001267 * tCen * tCen;
+    const om = (125.04452 - 1934.136261 * tCen) * Math.PI / 180;
+    const dPsiDeg = (-17.20 * Math.sin(om) - 1.32 * Math.sin(2 * (280.4665 + 36000.7698 * tCen) * Math.PI / 180)) / 3600;
+    const dEpsDeg = (9.20 * Math.cos(om) + 0.57 * Math.cos(2 * (280.4665 + 36000.7698 * tCen) * Math.PI / 180)) / 3600;
+
+    const epsRad = (23.43929111 - (46.8150 * tCen + 0.00059 * tCen * tCen) / 3600 + dEpsDeg) * Math.PI / 180;
+    const M = ((357.5291092 + 35999.0502909 * tCen - 0.0001536 * tCen * tCen) % 360) * Math.PI / 180;
+    const L0 = ((280.4664567 + 36000.76982779 * tCen + dPsiDeg) % 360) * Math.PI / 180;
+    const y = Math.pow(Math.tan(epsRad / 2), 2);
+    const D = ((297.8501921 + 445267.1114034 * tCen) % 360) * Math.PI / 180;
+
+    // 2. Caja negra N-cuerpos: Júpiter, Venus, Saturno, Marte + Bamboleo de Chandler (433d) + Aberración luz (-1.366s)
+    const sJup = (2 * Math.PI * dDays) / 398.884;
+    const sVen = (2 * Math.PI * dDays) / 583.921;
+    const sSat = (2 * Math.PI * dDays) / 378.092;
+    const sMar = (2 * Math.PI * dDays) / 779.936;
+    const chandler = 0.00018 * Math.sin((2 * Math.PI * dDays) / 433.0);
+    const aberrationSec = -1.366;
+    const blackBox = -0.00203 * Math.sin(sJup) - 0.00195 * Math.sin(sVen) - 0.00015 * Math.sin(sSat) - 0.00015 * Math.sin(sMar) + chandler + aberrationSec;
+
+    const eotRad = y * Math.sin(2 * L0) - 2 * e * Math.sin(M) + 4 * e * y * Math.sin(M) * Math.cos(2 * L0) - 0.5 * y * y * Math.sin(4 * L0) - 1.25 * e * e * Math.sin(2 * M);
+    const eotSec = (eotRad * 180 / Math.PI) * 240 - 0.085 * Math.sin(D) + blackBox;
+
+    const dM = (2 * Math.PI) / (365.259636 * 86400);
+    const dL = (2 * Math.PI) / (365.24219 * 86400);
+    const dD = (2 * Math.PI) / (29.53058867 * 86400);
+
+    const usOrb = (2 * e * Math.cos(M) + 2.5 * e * e * Math.cos(2 * M)) * dM * 13750.987 * 1e6;
+    const usInc = (-2 * y * Math.cos(2 * L0) - 4 * e * y * Math.cos(M) * Math.cos(2 * L0) + 8 * e * y * Math.sin(M) * Math.sin(2 * L0) + 2 * y * y * Math.cos(4 * L0)) * dL * 13750.987 * 1e6;
+    const usMoon = 0.085 * Math.cos(D) * dD * 1e6;
+    return { eotSec, usOrb, usInc, usMoon };
+  };
+
+  const cur = evalEot(ms);
+  const prev = evalEot(ms - 500);
+  const next = evalEot(ms + 500);
+  const secDur = 1 - (next.eotSec - prev.eotSec);
+
+  return { eotSec: cur.eotSec, secDur, usOrb: cur.usOrb, usInc: cur.usInc, usMoon: cur.usMoon };
+}
+
+
+
+
+
+
+
+
+
+
 function update(){
   const simMs=simDays*86400000;
   const rNow=new Date(Date.now()+simMs);
@@ -1855,7 +2095,23 @@ function update(){
   }
 
   const uOrb=calcOrbital(Date.UTC(rNow.getUTCFullYear(),rNow.getUTCMonth(),rNow.getUTCDate()));
-  const uES=(rNow.getUTCHours()*3600+rNow.getUTCMinutes()*60+rNow.getUTCSeconds()+rNow.getUTCMilliseconds()/1000)/((86400+uOrb.adj)/86400);
+
+
+
+  const gYrNow = rNow.getUTCFullYear() + (uOrb.doy / 365);
+  const dut1Drift = (simDays === 0 && gYrNow <= 2035 && !isNaN(liveDut1))
+    ? -liveDut1
+    : (gYrNow > 2035 ? (getDeltaT(gYrNow) - getDeltaT(2035)) : 0);
+  const solarTel = getTrueSolarTelemetry(rNow.getTime());
+
+  const rawUt1Sec = rNow.getUTCHours() * 3600 + rNow.getUTCMinutes() * 60 + rNow.getUTCSeconds() + rNow.getUTCMilliseconds() / 1000 - dut1Drift;
+  const uES = ((rawUt1Sec + solarTel.eotSec) % 86400 + 86400) % 86400;
+
+
+
+
+
+
   const uTS=pad(uES/3600)+":"+pad((uES%3600)/60)+":"+pad(uES%60),uC=isEs?"TUH":"HUT";
   const ukLbl=isEs?"🇬🇧 Horario Inglaterra: ":"🇬🇧 England Time: ";
 
@@ -1877,7 +2133,13 @@ const elUk=document.getElementById("tuoDisplay");if(elUk)elUk.textContent=ukLbl+
   const smoothLon=((smoothOffsetSec/3600)*15+540)%360-180;
   const tuhES=((uES+smoothOffsetSec)%86400+86400)%86400;
   const tuhTS=pad(tuhES/3600)+":"+pad((tuhES%3600)/60)+":"+pad(tuhES%60);
-  const lonStr=Math.abs(smoothLon).toFixed(1)+"°"+(smoothLon>=0?"E":"W");
+
+
+   const lonStr=Math.abs(smoothLon).toFixed(1)+"°"+(smoothLon>=0?"E":"W");
+  const tuhPlanetMs = rNow.getTime() + (smoothOffsetSec + solarTel.eotSec - dut1Drift) * 1000;
+  const tuhDt = new Date(tuhPlanetMs);
+  const tuhOrb = calcOrbital(Date.UTC(tuhDt.getUTCFullYear(), tuhDt.getUTCMonth(), tuhDt.getUTCDate()));
+
 
 
 
@@ -1998,18 +2260,6 @@ const ev=orb.astroDoy<45?(isEs?"Post-Equinoccio":"Post-Equinox"):orb.astroDoy<90
   document.getElementById("orbitEvt").textContent = ev + " • ♀ " + venusConst;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
   document.body.classList.toggle("city-inspect", radicalMode && Boolean(selectedCityCode));
 
   if (radicalMode) {
@@ -2027,14 +2277,16 @@ const ev=orb.astroDoy<45?(isEs?"Post-Equinoccio":"Post-Equinox"):orb.astroDoy<90
       : "color:#94a3b8;font-weight:600";
     const zLine = zInfo.text ? `<div style="font-size:.74em;margin-top:4px;${zStyle}">${zInfo.text}</div>` : "";
 
+
+
+
     if (selectedCityCode) {
       document.getElementById("elasticClock").textContent = citySolarStr;
       document.getElementById("orbitalDate").innerHTML = `<div style="color:#f8fafc;font-weight:700">📍 ${selectedCityLabel}</div><div style="font-size:.86em;margin-top:3px"><span style="color:#fde68a">TUH ${tuhTS}</span> • <span style="color:${col}">${formatDeltaHMS(deltaSec)}</span></div>${zLine}`;
     } else {
       document.getElementById("elasticClock").textContent = tuhTS;
-      document.getElementById("orbitalDate").innerHTML = `<div><span style="color:#9ca3af">${orb.mi + 1}.${orb.dom}</span> • <span style="color:${col};text-shadow:0 0 12px ${col}55">${formatDeltaHMS(deltaSec)}</span></div>${zLine}`;
+      document.getElementById("orbitalDate").innerHTML = `<div><span style="color:#9ca3af">${tuhOrb.mi + 1}.${tuhOrb.dom}</span> • <span style="color:${col};text-shadow:0 0 12px ${col}55">${formatDeltaHMS(deltaSec)}</span></div>${zLine}`;
     }
-
 
     const u = ((deltaSec / 3600) + 12) / 24;
     const sx = (1 - u) * (1 - u) * 15 + 2 * (1 - u) * u * 105 + u * u * 195;
@@ -2046,22 +2298,39 @@ const ev=orb.astroDoy<45?(isEs?"Post-Equinoccio":"Post-Equinox"):orb.astroDoy<90
     document.getElementById("orbitalDate").textContent = (isEs ? "Día " : "Day ") + orb.dom + (isEs ? " de " : " of ") + orb.label + (isEs ? " • Año " : " • Year ") + orb.yr;
   }
 
-
-
-
-
-
-
-
-
-
-
-  document.getElementById("decadeInfo").textContent=orb.dLine;
+    document.getElementById("decadeInfo").textContent=orb.dLine;
   document.getElementById("gregorianRef").textContent=city+": "+pad(d)+"/"+pad(mo+1)+"/"+y;
   document.getElementById("normalClock").textContent=pad(h)+":"+pad(mi)+":"+pad(s);
   document.getElementById("offsetInfo").textContent=(diff>=0?"+":"-")+Math.floor(absD/60)+"m "+(absD%60).toFixed(1)+"s";
-  document.getElementById("tickInfo").textContent=dur.toFixed(6)+" s";
-  document.getElementById("dailyAdj").textContent=(orb.adj>=0?"+":"")+orb.adj.toFixed(2)+" s";
+
+
+
+
+
+
+
+  if (radicalMode) {
+    const sInc = (solarTel.usInc * 86400) / 1e6;
+    const sOrb = (solarTel.usOrb * 86400) / 1e6;
+    const sMoon = (solarTel.usMoon * 86400) / 1e6;
+    const sTotal = sInc + sOrb + sMoon;
+    const arrow = sTotal >= 0 ? "▲" : "▼";
+    const fmtS = (v, d = 2) => (v >= 0 ? "+" : "") + v.toFixed(d) + " s";
+
+    document.getElementById("tickInfo").textContent = solarTel.secDur.toFixed(7) + " s " + arrow;
+    document.getElementById("dailyAdj").innerHTML = `
+      <div class="force-cols">
+        <div class="force-item"><span class="force-lbl">📐 ${isEs ? "Inclinación" : "Axial Tilt"}</span><span class="force-val">${fmtS(sInc, 2)}</span></div>
+        <div class="force-item"><span class="force-lbl">🪐 ${isEs ? "Forma Órbita" : "Orbit Shape"}</span><span class="force-val">${fmtS(sOrb, 2)}</span></div>
+        <div class="force-item"><span class="force-lbl">☾ ${isEs ? "Luna" : "Moon"}</span><span class="force-val">${fmtS(sMoon, 3)}</span></div>
+      </div>
+      <div class="force-sum"><span>${isEs ? "Suma total hoy" : "Total today"}</span><span>${fmtS(sTotal, 2)}${isEs ? "/día" : "/day"}</span></div>`;
+  } else {
+
+    document.getElementById("tickInfo").textContent = dur.toFixed(6) + " s";
+    document.getElementById("dailyAdj").textContent = (orb.adj >= 0 ? "+" : "") + orb.adj.toFixed(2) + " s";
+  }
+
 }
 
 
