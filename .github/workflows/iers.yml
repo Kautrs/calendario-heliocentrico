@@ -10,23 +10,23 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch IERS Bulletin A
+      - name: Fetch IERS DUT1
         run: |
-          python3 -c "
-          import urllib.request, json, datetime
-          url = 'https://iers.org'
-          lines = urllib.request.urlopen(url, timeout=15).read().decode().splitlines()
-          dut1 = -0.042
-          for row in reversed(lines):
-            parts = row.split(';')
-            if len(parts) > 10 and parts[10].strip():
-              try:
-                dut1 = float(parts[10].strip())
-                break
-              except: pass
-          with open('dut1.json', 'w') as f:
-            json.dump({'dut1': round(dut1, 5), 'updated': datetime.date.today().isoformat()}, f)
-          "
+          node -e '
+          fetch("https://iers.org")
+            .then(r => r.text())
+            .then(txt => {
+              let dut1 = -0.042;
+              for (const row of txt.split("\n").reverse()) {
+                const p = row.split(";");
+                if (p.length > 10 && p[10] && !isNaN(parseFloat(p[10]))) {
+                  dut1 = parseFloat(p[10]);
+                  break;
+                }
+              }
+              require("fs").writeFileSync("dut1.json", JSON.stringify({ dut1: Number(dut1.toFixed(5)), updated: new Date().toISOString().slice(0,10) }));
+            });
+          '
       - name: Commit dut1.json
         run: |
           git config user.name "github-actions[bot]"
