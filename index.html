@@ -3084,8 +3084,13 @@ const ev=orb.astroDoy<45?(isEs?"Post-Equinoccio":"Post-Equinox"):orb.astroDoy<90
 
 
 
-
-if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!refreshing) { refreshing = true; location.reload(); }
+  });
+}
 
 
 
@@ -3112,4 +3117,3 @@ setInterval(update,40);update();
 </body>
 </html>
 <!-- FIN -->
-
