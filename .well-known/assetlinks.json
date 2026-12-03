@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "io.github.kautrs.twa",
-        "sha256_cert_fingerprints": ["E0:9F:2D:BE:4D:8D:6A:09:FF:F7:7F:CD:6C:37:C0:38:D9:E0:25:F5:9B:10:8A:3C:69:CB:2A:C8:58:2E:C3:1E"]
+        "sha256_cert_fingerprints": ["1B:87:00:CE:D0:C2:0D:A2:01:42:A4:85:B8:F6:14:C1:E3:D1:9D:F0:28:EA:09:AA:50:0B:EE:B5:CD:85:7B:72"]
       }
     }]
