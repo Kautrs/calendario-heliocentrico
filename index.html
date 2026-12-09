@@ -1231,67 +1231,125 @@ function updateEarth(uES){
   g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.stroke();
 }
 
-function updateMoon(ms,mi){
-  const idx=(typeof mi==="number"&&mi>=0&&mi<13)?mi:2;
-  const d=(ms-LUNAR_REF)/86400000;
-  const anom=2*Math.PI*((((d/27.554551)%1)+1)%1);
-  const drac=2*Math.PI*((((d/27.212221)%1)+1)%1);
-  const corr=(0.41*Math.sin(anom)-0.17*Math.sin(2*anom))/SYNODIC;
-  const ph=((((d/SYNODIC)%1)+1)%1+corr+1)%1;
-  const age=(ph*SYNODIC).toFixed(1);
-  const illum=0.5*(1-Math.cos(2*Math.PI*ph));
-  const pct=Math.round(illum*100);
-  const distKm=Math.round(384400-20900*Math.cos(anom));
 
-  let nm=isEs?"Llena":"Full";
-  if(illum<=0.02)nm=isEs?"Nueva":"New";
-  else if(ph<0.5&&illum<0.45)nm=isEs?"Creciente":"Waxing Crescent";
-  else if(ph<0.5&&illum<=0.55)nm=isEs?"Cuarto Creciente":"First Quarter";
-  else if(ph<0.5&&illum<0.98)nm=isEs?"Gibosa Creciente":"Waxing Gibbous";
-  else if(illum>=0.98)nm=isEs?"Llena":"Full";
-  else if(ph>0.5&&illum>0.55)nm=isEs?"Gibosa Menguante":"Waning Gibbous";
-  else if(ph>0.5&&illum>=0.45)nm=isEs?"Cuarto Menguante":"Last Quarter";
-  else nm=isEs?"Menguante":"Waning Crescent";
 
-  let mTitle=isEs?("🌕 Luna "+MOON_ES.at(idx)):("🌕 "+MOON_EN.at(idx)+" Moon");
-  if(calendarMode==="helio"){
-    const dom=((curOrbDoy-1)%30)+1;
-    const isFull=illum>=0.95;
-    const isNew=illum<=0.04;
-    const nearNode=Math.abs(Math.sin(drac))<0.16;
-    const nearPerigee=Math.cos(anom)>0.82;
-    const nearApogee=Math.cos(anom)<-0.82;
-    const doubleMonth=(curOrbDoy<=360)&&(dom===1||dom===30);
 
-    if(isFull&&nearNode) mTitle=isEs?"🩸 Luna de Sangre":"🩸 Blood Moon";
-    else if(isFull&&nearPerigee) mTitle=isEs?"✨ Superluna":"✨ Supermoon";
-    else if(isFull&&nearApogee) mTitle=isEs?"🔹 Microluna":"🔹 Micromoon";
-    else if(isFull&&doubleMonth) mTitle=isEs?"🔵 Luna Azul":"🔵 Blue Moon";
-    else if(isNew&&doubleMonth) mTitle=isEs?"⚫ Luna Negra":"⚫ Black Moon";
-    else{
-      const arrow=Math.sin(anom)>0?"↗":"↘";
-      mTitle="🛰️ "+distKm.toLocaleString()+" km "+arrow;
 
+
+
+
+
+
+
+
+
+
+function getMagnetoMoonState(ms) {
+  const DEG = Math.PI / 180;
+  const d = (ms - 946728000000) / 86400000;
+  const t = d / 36525;
+
+  // 1. Longitud aparente del Sol (Magneto)
+  const om = (125.04452 - 1934.136261 * t) * DEG;
+  const dPsi = (-17.20 * Math.sin(om) - 1.32 * Math.sin(2 * (280.4665 + 36000.7698 * t) * DEG)) / 3600;
+  const Ms = ((357.5291092 + 35999.0502909 * t - 0.0001536 * t * t) % 360) * DEG;
+  const L0 = ((280.4664567 + 36000.76982779 * t + dPsi) % 360) * DEG;
+  const C = ((1.914602 - 0.004817 * t - 0.000014 * t * t) * Math.sin(Ms) +
+             (0.019993 - 0.000101 * t) * Math.sin(2 * Ms) +
+             0.000289 * Math.sin(3 * Ms)) * DEG;
+  const appLonSun = L0 + C - (0.00569 + 0.00478 * Math.sin(om)) * DEG;
+
+  // 2. Argumentos fundamentales de Delaunay y posición lunar (Magneto)
+  const Lm = ((218.3165 + 481267.8813 * t) % 360) * DEG;
+  const Mm = ((134.9634 + 477198.8676 * t) % 360) * DEG;
+  const D  = ((297.8502 + 445267.1115 * t) % 360) * DEG;
+  const F  = ((93.2720  + 483202.0175 * t) % 360) * DEG;
+
+  const lonM = Lm + (6.289 * Math.sin(Mm) + 1.274 * Math.sin(2 * D - Mm) + 0.658 * Math.sin(2 * D)) * DEG;
+  const latM = (5.145 * Math.sin(F) + 0.173 * Math.sin(2 * D - F)) * DEG;
+  const rMoonRE = 60.27 - 3.28 * Math.cos(Mm) - 0.58 * Math.cos(2 * D - Mm);
+
+  // 3. Iluminación real en 3D (idéntica a Magneto) y longitud para fase
+  const elongRad = (((lonM - appLonSun) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const ph = elongRad / (Math.PI * 2);
+  const cosAngle3D = Math.cos(latM) * Math.cos(lonM - appLonSun);
+  const illum = 0.5 * (1 - cosAngle3D);
+
+  const distKm = Math.round(rMoonRE * 6378.137);
+  const latEclDeg = latM / DEG;
+
+  return { ph, illum, distKm, rMoonRE, latEclDeg, Mm, lonM, latM };
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function updateMoon(ms, mi) {
+  const idx = (typeof mi === "number" && mi >= 0 && mi < 13) ? mi : 2;
+  const m = getMagnetoMoonState(ms);
+  const { ph, illum, distKm, rMoonRE, latEclDeg, Mm } = m;
+
+  const age = (ph * 29.53058867).toFixed(1);
+  const pct = Math.round(illum * 100);
+
+  let nm = isEs ? "Llena" : "Full";
+  if (illum <= 0.02) nm = isEs ? "Nueva" : "New";
+  else if (ph < 0.5 && illum < 0.45) nm = isEs ? "Creciente" : "Waxing Crescent";
+  else if (ph < 0.5 && illum <= 0.55) nm = isEs ? "Cuarto Creciente" : "First Quarter";
+  else if (ph < 0.5 && illum < 0.98) nm = isEs ? "Gibosa Creciente" : "Waxing Gibbous";
+  else if (illum >= 0.98) nm = isEs ? "Llena" : "Full";
+  else if (ph > 0.5 && illum > 0.55) nm = isEs ? "Gibosa Menguante" : "Waning Gibbous";
+  else if (ph > 0.5 && illum >= 0.45) nm = isEs ? "Cuarto Menguante" : "Last Quarter";
+  else nm = isEs ? "Menguante" : "Waning Crescent";
+
+  let mTitle = isEs ? ("🌕 Luna " + MOON_ES.at(idx)) : ("🌕 " + MOON_EN.at(idx) + " Moon");
+  if (calendarMode === "helio") {
+    const dom = ((curOrbDoy - 1) % 30) + 1;
+    const isFull = illum >= 0.96;
+    const isNew = illum <= 0.03;
+    const inEclipse = isFull && Math.abs(latEclDeg) < 1.1; // Criterio exacto de Magneto
+    const nearPerigee = rMoonRE <= 56.8;
+    const nearApogee = rMoonRE >= 63.4;
+    const doubleMonth = (curOrbDoy <= 360) && (dom === 1 || dom === 30);
+
+    if (inEclipse) mTitle = isEs ? "🩸 Luna de Sangre" : "🩸 Blood Moon";
+    else if (isFull && nearPerigee) mTitle = isEs ? "✨ Superluna" : "✨ Supermoon";
+    else if (isFull && nearApogee) mTitle = isEs ? "🔹 Microluna" : "🔹 Micromoon";
+    else if (isFull && doubleMonth) mTitle = isEs ? "🔵 Luna Azul" : "🔵 Blue Moon";
+    else if (isNew && doubleMonth) mTitle = isEs ? "⚫ Luna Negra" : "⚫ Black Moon";
+    else {
+      const arrow = Math.sin(Mm) > 0 ? "↗" : "↘";
+      mTitle = "🛰️ " + distKm.toLocaleString() + " km " + arrow;
     }
   }
 
-  document.getElementById("moonName").textContent=mTitle+" • "+nm;
-  document.getElementById("moonPct").textContent="💡 "+pct+"%";
-  document.getElementById("moonAge").textContent="🌑 "+age+"d";
+  document.getElementById("moonName").textContent = mTitle + " • " + nm;
+  document.getElementById("moonPct").textContent = "💡 " + pct + "%";
+  document.getElementById("moonAge").textContent = "🌑 " + age + "d";
 
-
-  const base=document.getElementById("moonBase");
-  const term=document.getElementById("moonTerm");
-  const wax=ph<=0.5;
-  base.setAttribute("d",wax?"M 50 8 A 42 42 0 0 1 50 92 Z":"M 50 8 A 42 42 0 0 0 50 92 Z");
-  const rx=Math.abs(Math.cos(2*Math.PI*ph))*42;
-  term.setAttribute("rx",rx.toFixed(2));
-  term.setAttribute("fill",illum>=0.5?"#f3f4f6":"#182030");
+  const base = document.getElementById("moonBase");
+  const term = document.getElementById("moonTerm");
+  const wax = ph <= 0.5;
+  base.setAttribute("d", wax ? "M 50 8 A 42 42 0 0 1 50 92 Z" : "M 50 8 A 42 42 0 0 0 50 92 Z");
+  const rx = Math.abs(Math.cos(2 * Math.PI * ph)) * 42;
+  term.setAttribute("rx", rx.toFixed(2));
+  term.setAttribute("fill", illum >= 0.5 ? "#f3f4f6" : "#182030");
 }
-// FIN C2
-
-
-
 
 
 
@@ -1665,12 +1723,10 @@ const cardLon=(180-utcFrac*360)*Math.PI/180;
   g.fillText((isEs?"POSICIÓN HELIOCÉNTRICA: ":"HELIOCENTRIC POSITION: ")+(((orb.doy-1)/365)*100).toFixed(1)+"%",540,1225);
 
 
-  const ld=(ms+43200000-LUNAR_REF)/86400000;
-  const anom=2*Math.PI*((ld/27.554551)%1);
-  const corr=(0.41*Math.sin(anom)-0.17*Math.sin(2*anom))/SYNODIC;
-  const ph=((((ld/SYNODIC)%1)+1)%1+corr+1)%1;
-  const illum=Math.round(50*(1-Math.cos(2*Math.PI*ph)));
-  const mTitle=isEs?("Luna "+MOON_ES.at(orb.mi)):(MOON_EN.at(orb.mi)+" Moon");
+  const mState = getMagnetoMoonState(ms);
+  const ph = mState.ph, illum = Math.round(mState.illum * 100);
+  const mTitle = isEs ? ("Luna " + MOON_ES.at(orb.mi)) : (MOON_EN.at(orb.mi) + " Moon");
+
 
   const mx=540,my=1410,mr=76;
   g.fillStyle="#1e293b";g.beginPath();g.arc(mx,my,mr,0,Math.PI*2);g.fill();
